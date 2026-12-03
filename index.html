@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CC-F01 | Ficha Personal de Planificación del Ciclo — CIED Ingeniería S.A.S.</title>
+  <title>CC-F01 | Ficha Personal de Planificación — CIED Ingeniería S.A.S.</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
@@ -18,7 +18,7 @@
 <body class="min-h-screen flex flex-col pb-12">
 
   <header class="glass-header text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center font-bold text-xl">C</div>
         <div>
@@ -40,28 +40,41 @@
           <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">1</span>
           <h2 class="text-lg font-extrabold text-[#0f2537]">¿Quién soy en este ciclo?</h2>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div><label class="block text-xs font-bold mb-1">Nombre completo *</label><input type="text" id="nombre" required class="w-full rounded-lg border p-2 text-sm" /></div>
           <div><label class="block text-xs font-bold mb-1">Cargo *</label><input type="text" id="cargo" required class="w-full rounded-lg border p-2 text-sm" /></div>
           <div><label class="block text-xs font-bold mb-1">Ciclo N° *</label><input type="text" id="ciclo" required placeholder="Ej. 01" class="w-full rounded-lg border p-2 text-sm" /></div>
           <div><label class="block text-xs font-bold mb-1">Fecha Planificación *</label><input type="date" id="fecha_plan" required class="w-full rounded-lg border p-2 text-sm" /></div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div><label class="block text-xs font-bold mb-1">Fecha Inicio (Del) *</label><input type="date" id="del" required class="w-full rounded-lg border p-2 text-sm" /></div>
           <div><label class="block text-xs font-bold mb-1">Fecha Fin (Al) *</label><input type="date" id="al" required class="w-full rounded-lg border p-2 text-sm" /></div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-bold mb-1">Área Especializada Principal *</label>
             <select id="area" required class="w-full rounded-lg border p-2 text-sm">
               <option value="">Selecciona...</option>
-              <option>Hidráulica</option><option>Hidrología</option><option>Topografía</option><option>Geotecnia</option><option>Estructural</option><option>Eléctrica</option><option>Ambiental</option><option>Presupuesto</option><option>SIG / CAD</option>
+              <option>Hidráulica (acueducto / alcantarillado)</option><option>Hidrología e hidrogeología</option><option>Topografía</option><option>Geodesia · Predial · Territorial</option><option>Geotecnia</option><option>Estructural</option><option>Eléctrica / Electromecánica</option><option>Ambiental</option><option>Social / Institucional</option><option>Presupuesto, APU y programación</option><option>SIG / Dibujo CAD-BIM</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">Proyectos activos (máx 2-3) *</label>
-            <textarea id="proyectos" required rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea>
+            <label class="block text-xs font-bold mb-1">Área de Apoyo</label>
+            <select id="area_apoyo" class="w-full rounded-lg border p-2 text-sm">
+              <option value="Ninguna">Ninguna</option>
+              <option>Hidráulica (acueducto / alcantarillado)</option><option>Hidrología e hidrogeología</option><option>Topografía</option><option>Geodesia · Predial · Territorial</option><option>Geotecnia</option><option>Estructural</option><option>Eléctrica / Electromecánica</option><option>Ambiental</option><option>Social / Institucional</option><option>Presupuesto, APU y programación</option><option>SIG / Dibujo CAD-BIM</option>
+            </select>
           </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Mi Rol en el ciclo *</label>
+            <select id="rol" required class="w-full rounded-lg border p-2 text-sm">
+              <option>Equipo de Desarrollo Técnico</option>
+              <option>Líder de Área / revisor técnico</option>
+              <option>Apoyo (dibujo, campo, digitación)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Proyectos activos en los que participo (máx 3) *</label>
+          <textarea id="proyectos" required rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea>
         </div>
       </div>
 
@@ -90,21 +103,13 @@
           <h2 class="text-lg font-extrabold text-[#0f2537]">¿Cuándo está TERMINADO? y ¿Con qué cuento?</h2>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-bold mb-1">Criterio de terminado *</label>
-              <textarea id="criterio" required rows="3" class="w-full rounded-lg border p-2 text-sm"></textarea>
-            </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Criterio de terminado *</label>
+            <textarea id="criterio" required rows="3" class="w-full rounded-lg border p-2 text-sm"></textarea>
           </div>
           <div class="space-y-3">
-            <div>
-              <label class="block text-xs font-bold mb-1">Horas disponibles en el ciclo (B) *</label>
-              <input type="number" id="horas_disp" required value="40" class="w-full rounded-lg border p-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">Insumos que necesito</label>
-              <textarea id="insumos" rows="2" placeholder="Ej. Levantamiento topográfico de Topografía" class="w-full rounded-lg border p-2 text-sm"></textarea>
-            </div>
+            <div><label class="block text-xs font-bold mb-1">Horas disponibles en el ciclo (B) *</label><input type="number" id="horas_disp" required value="40" class="w-full rounded-lg border p-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">Insumos que necesito</label><textarea id="insumos" rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea></div>
           </div>
         </div>
       </div>
@@ -116,17 +121,12 @@
           <h2 class="text-lg font-extrabold text-[#0f2537]">Mis tareas para lograr el entregable</h2>
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">Describe tus tareas y horas estimadas (A) *</label>
-          <textarea id="tareas" required rows="4" placeholder="1. Modelar red en EPANET - 12 horas&#10;2. Redactar memoria - 10 horas" class="w-full rounded-lg border p-2 text-sm"></textarea>
+          <label class="block text-xs font-bold mb-1">Describe tus tareas (verbo + qué) *</label>
+          <textarea id="tareas" required rows="4" class="w-full rounded-lg border p-2 text-sm"></textarea>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">Total Horas Estimadas (A) *</label>
-            <input type="number" id="horas_est" required value="0" class="w-full rounded-lg border p-2 text-sm" />
-          </div>
-          <div class="flex items-center">
-            <p class="text-xs text-slate-600 mt-4">¿El plan cabe en las horas disponibles? (A ≤ B)</p>
-          </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Total Horas Estimadas (A) *</label>
+          <input type="number" id="horas_est" required value="0" class="w-full rounded-lg border p-2 text-sm" />
         </div>
       </div>
 
@@ -134,60 +134,41 @@
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
           <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">6</span>
-          <h2 class="text-lg font-extrabold text-[#0f2537]">Seguimiento (Semanas 1 y 2)</h2>
+          <h2 class="text-lg font-extrabold text-[#0f2537]">Seguimiento</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">Seguimiento 1 (% Avance) *</label>
-            <input type="number" id="seg1_avance" required placeholder="Ej. 40" class="w-full rounded-lg border p-2 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Seguimiento 2 (% Avance)</label>
-            <input type="number" id="seg2_avance" placeholder="Ej. 90" class="w-full rounded-lg border p-2 text-sm" />
-          </div>
+          <div><label class="block text-xs font-bold mb-1">Último % Avance *</label><input type="number" id="seg1_avance" required class="w-full rounded-lg border p-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Restricciones</label><textarea id="restricciones" rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea></div>
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">Restricciones encontradas</label>
-          <textarea id="restricciones" rows="2" placeholder="¿Qué te frenó?" class="w-full rounded-lg border p-2 text-sm"></textarea>
+          <label class="block text-xs font-bold mb-1">Área que genera la restricción (si aplica)</label>
+          <input type="text" id="area_restriccion" placeholder="Ej. Geotecnia" class="w-full rounded-lg border p-2 text-sm" />
         </div>
       </div>
 
-      <!-- SECCIÓN 7 -->
+      <!-- SECCIÓN 7 Y 8 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
-          <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">7</span>
-          <h2 class="text-lg font-extrabold text-[#0f2537]">Cierre del ciclo</h2>
+          <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">7 y 8</span>
+          <h2 class="text-lg font-extrabold text-[#0f2537]">Cierre del ciclo y Retroalimentación</h2>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
+          <div class="space-y-3">
             <label class="block text-xs font-bold mb-2">Estado de mi entregable *</label>
             <div class="space-y-2">
               <label class="flex items-center gap-2 text-sm"><input type="radio" name="estado" value="Terminado" checked /> Terminado (Cumple el criterio)</label>
               <label class="flex items-center gap-2 text-sm"><input type="radio" name="estado" value="No terminado" /> No terminado (Pasa al siguiente ciclo)</label>
             </div>
+            <div><label class="block text-xs font-bold mb-1">Motivos de no terminación (si aplica)</label><input type="text" id="motivos" class="w-full rounded-lg border p-2 text-sm" /></div>
           </div>
           <div class="space-y-3">
             <div><label class="block text-xs font-bold mb-1">Horas Reales Usadas *</label><input type="number" id="horas_reales" required class="w-full rounded-lg border p-2 text-sm" /></div>
             <div><label class="block text-xs font-bold mb-1">N° Reprocesos / Correcciones *</label><input type="number" id="reprocesos" required value="0" class="w-full rounded-lg border p-2 text-sm" /></div>
           </div>
         </div>
-      </div>
-
-      <!-- SECCIÓN 8 -->
-      <div class="card-elevated rounded-2xl p-6 space-y-4">
-        <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
-          <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">8</span>
-          <h2 class="text-lg font-extrabold text-[#0f2537]">Retroalimentación y Firmas</h2>
-        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">Lo que funcionó *</label>
-            <textarea id="funciono" required rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Lo que cambiaré *</label>
-            <textarea id="cambiare" required rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea>
-          </div>
+          <div><label class="block text-xs font-bold mb-1">Lo que funcionó *</label><textarea id="funciono" required rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Lo que cambiaré *</label><textarea id="cambiare" required rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
           <div><label class="block text-xs font-bold mb-1">Firma Profesional *</label><input type="text" id="firma_prof" required class="w-full rounded-lg border p-2 text-sm" /></div>
@@ -206,6 +187,7 @@
   </main>
 
   <script>
+    // URL de tu implementación de Google Apps Script
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwkV1zEwgnsye9jfdrQhp3WRXdDmo5FCvnjhQ-SXByXtF0a7bm39R-9foa3JFjVMFmNkg/exec';
 
     function showToast(msg, type) {
@@ -217,20 +199,18 @@
       setTimeout(() => div.remove(), 4000);
     }
 
-        function saveForm(e) {
+    function saveForm(e) {
       e.preventDefault();
       
-      // Extraemos TODOS los datos del formulario
+      // Capturamos TODOS los campos (incluyendo los que faltaban)
       const record = {
         id: Date.now().toString(),
         nombre: document.getElementById('nombre').value,
         cargo: document.getElementById('cargo').value,
         ciclo: document.getElementById('ciclo').value,
-        fechaPlan: document.getElementById('fecha_plan').value,
-        del: document.getElementById('del').value,
-        al: document.getElementById('al').value,
         area: document.getElementById('area').value,
-        proyectosActivos: document.getElementById('proyectos').value,
+        areaApoyo: document.getElementById('area_apoyo').value,
+        rol: document.getElementById('rol').value,
         proyecto: document.getElementById('proyecto').value,
         producto: document.getElementById('producto').value,
         entregable: document.getElementById('entregable').value,
@@ -241,9 +221,11 @@
         insumos: document.getElementById('insumos').value,
         tareas: document.getElementById('tareas').value,
         horasEstimadas: document.getElementById('horas_est').value,
-        avance: document.getElementById('seg1_avance').value, // Seguimiento 1
+        avance: document.getElementById('seg1_avance').value,
         restricciones: document.getElementById('restricciones').value,
+        areaRestriccion: document.getElementById('area_restriccion').value,
         estado: document.querySelector('input[name="estado"]:checked').value,
+        motivosNoTerminacion: document.getElementById('motivos').value,
         horasReales: document.getElementById('horas_reales').value,
         reprocesos: document.getElementById('reprocesos').value,
         funciono: document.getElementById('funciono').value,
@@ -267,12 +249,12 @@
           showToast('¡Guardado exitosamente!', 'success');
           document.getElementById('ficha-form').reset();
         } else {
-          showToast('Error en el servidor: ' + data.error, 'error');
+          showToast('Error: ' + data.error, 'error');
         }
       })
       .catch(err => {
         console.error(err);
-        showToast('Error de conexión.', 'error');
+        showToast('Error de conexión con Apps Script.', 'error');
       });
     }
   </script>
