@@ -217,22 +217,43 @@
       setTimeout(() => div.remove(), 4000);
     }
 
-    function saveForm(e) {
+        function saveForm(e) {
       e.preventDefault();
       
+      // Extraemos TODOS los datos del formulario
       const record = {
         id: Date.now().toString(),
         nombre: document.getElementById('nombre').value,
         cargo: document.getElementById('cargo').value,
         ciclo: document.getElementById('ciclo').value,
+        fechaPlan: document.getElementById('fecha_plan').value,
+        del: document.getElementById('del').value,
+        al: document.getElementById('al').value,
+        area: document.getElementById('area').value,
+        proyectosActivos: document.getElementById('proyectos').value,
+        proyecto: document.getElementById('proyecto').value,
+        producto: document.getElementById('producto').value,
         entregable: document.getElementById('entregable').value,
+        quienUsa: document.getElementById('quien_usa').value,
+        sirvePara: document.getElementById('sirve_para').value,
+        criterio: document.getElementById('criterio').value,
         horasDisponibles: document.getElementById('horas_disp').value,
+        insumos: document.getElementById('insumos').value,
+        tareas: document.getElementById('tareas').value,
         horasEstimadas: document.getElementById('horas_est').value,
+        avance: document.getElementById('seg1_avance').value, // Seguimiento 1
+        restricciones: document.getElementById('restricciones').value,
+        estado: document.querySelector('input[name="estado"]:checked').value,
         horasReales: document.getElementById('horas_reales').value,
-        estado: document.querySelector('input[name="estado"]:checked').value
+        reprocesos: document.getElementById('reprocesos').value,
+        funciono: document.getElementById('funciono').value,
+        cambiare: document.getElementById('cambiare').value,
+        firmaProf: document.getElementById('firma_prof').value,
+        firmaGestor: document.getElementById('firma_gestor').value,
+        firmaLider: document.getElementById('firma_lider').value
       };
 
-      showToast('Enviando datos a Google Sheets...', 'success');
+      showToast('Enviando a Google Sheets...', 'success');
 
       fetch(WEBHOOK_URL, {
         method: 'POST',
@@ -242,12 +263,16 @@
       })
       .then(res => res.json())
       .then(data => {
-        showToast('¡Guardado exitosamente en Google Sheets!', 'success');
-        document.getElementById('ficha-form').reset();
+        if(data.ok) {
+          showToast('¡Guardado exitosamente!', 'success');
+          document.getElementById('ficha-form').reset();
+        } else {
+          showToast('Error en el servidor: ' + data.error, 'error');
+        }
       })
       .catch(err => {
         console.error(err);
-        showToast('Error al conectar con Google Sheets.', 'error');
+        showToast('Error de conexión.', 'error');
       });
     }
   </script>
