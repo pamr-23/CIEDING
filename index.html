@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CC-F01 | Ficha Personal de Planificación del Ciclo — CIED Ingeniería S.A.S.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; background-image: radial-gradient(#cbd5e1 0.65px, transparent 0.65px); background-size: 20px 20px; color: #0f172a; }
+    .glass-header { background: linear-gradient(135deg, #0f2537 0%, #1f3a52 55%, #2b5476 100%); }
+    .tab-active { border-bottom: 3px solid #0284c7; color: #0f2537; font-weight: 700; background-color: #f0f9ff; }
+    .tab-inactive { border-bottom: 3px solid transparent; color: #64748b; font-weight: 600; }
+    .tab-inactive:hover { color: #0f2537; background-color: #f8fafc; }
+    .stage-pill-active { background: linear-gradient(135deg, #0f2537 0%, #1e4263 100%); color: #ffffff; box-shadow: 0 8px 20px -4px rgba(15, 37, 55, 0.35); border-color: #0f2537; }
+    .stage-pill-inactive { background-color: #ffffff; color: #334155; border-color: #e2e8f0; }
+    .stage-pill-inactive:hover { border-color: #94a3b8; background-color: #f8fafc; transform: translateY(-1px); }
+    .card-elevated { background-color: #ffffff; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 10px 25px -5px rgba(15, 37, 55, 0.04); transition: box-shadow 0.25s ease, transform 0.25s ease; }
+    .card-elevated:hover { box-shadow: 0 14px 30px -6px rgba(15, 37, 55, 0.07); }
+    .step-badge { background: linear-gradient(135deg, #0284c7 0%, #1f3a52 100%); }
+    .flow-arrow::after { content: '→'; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); font-weight: 800; color: #0284c7; font-size: 1.15rem; }
+    @media (max-width: 1023px) { .flow-arrow::after { display: none; } }
+    input[type="text"], input[type="number"], input[type="date"], input[type="password"], input[type="url"], select, textarea { transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
+    input[type="text"]:hover, input[type="number"]:hover, input[type="date"]:hover, input[type="password"]:hover, input[type="url"]:hover, select:hover, textarea:hover { border-color: #7dd3fc; }
+    .fade-in-panel { animation: fadeSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .option-card:has(input:checked) { border-color: #0284c7; background-color: #f0f9ff; box-shadow: 0 0 0 1px #0284c7; }
+    .option-card-emerald:has(input:checked) { border-color: #059669; background-color: #ecfdf5; box-shadow: 0 0 0 1px #059669; }
+    .option-card-rose:has(input:checked) { border-color: #e11d48; background-color: #fff1f2; box-shadow: 0 0 0 1px #e11d48; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="glass-header text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400/25 to-white/10 border border-white/25 backdrop-blur-xs flex items-center justify-center shrink-0 shadow-md">
+          <svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider uppercase bg-sky-400/20 text-sky-200 rounded-lg border border-sky-300/30">CIED Ingeniería S.A.S.</span>
+            <span class="text-xs text-slate-300 font-medium">Formato CC-F01 · Metodología de Ciclo Corto</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight mt-0.5 text-white">Ficha Personal de Planificación del Ciclo</h1>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="btn-editor-access" onclick="openEditorLoginModal()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl border border-white/25 transition flex items-center gap-2 shadow-xs">
+          <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+          <span>Acceso Editor</span>
+        </button>
+        <button id="btn-editor-logout" onclick="logoutEditor()" class="hidden px-3.5 py-2 bg-rose-500/90 hover:bg-rose-600 text-white text-xs font-semibold rounded-xl border border-rose-300/30 transition">Salir del Editor</button>
+      </div>
+    </div>
+
+    <div class="bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="flex space-x-1 sm:space-x-3 overflow-x-auto" aria-label="Tabs">
+          <button id="tab-btn-form" onclick="switchTab('form')" class="tab-active whitespace-nowrap py-3.5 px-4 text-xs sm:text-sm rounded-t-lg transition-all flex items-center gap-2">Diligenciar Ficha</button>
+          <button id="tab-btn-db" onclick="switchTab('db')" class="hidden tab-inactive whitespace-nowrap py-3.5 px-4 text-xs sm:text-sm rounded-t-lg transition-all items-center gap-2">Base de Datos <span id="badge-count" class="bg-sky-100 text-sky-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span></button>
+          <button id="tab-btn-kpis" onclick="switchTab('kpis')" class="hidden tab-inactive whitespace-nowrap py-3.5 px-4 text-xs sm:text-sm rounded-t-lg transition-all items-center gap-2">Tablero y Gráficas</button>
+          <button id="tab-btn-editor" onclick="switchTab('editor')" class="hidden tab-inactive whitespace-nowrap py-3.5 px-4 text-xs sm:text-sm rounded-t-lg transition-all items-center gap-2">Panel del Editor</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modal Contraseña -->
+  <div id="editor-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 sm:p-7">
+      <h3 class="text-lg font-extrabold text-[#0f2537]">Acceso Privado del Editor</h3>
+      <form onsubmit="submitEditorLogin(event)" autocomplete="off" class="mt-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Contraseña de Editor</label>
+          <input type="password" id="editor-password-input" autocomplete="new-password" required placeholder="Contraseña (inicial: CIED2026)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+        </div>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeEditorLoginModal()" class="px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 text-xs font-bold text-white bg-[#0f2537] hover:bg-sky-800 rounded-xl shadow-sm transition">Desbloquear</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <section id="view-form" class="space-y-6">
+      
+      <!-- Identificación Principal -->
+      <div class="card-elevated rounded-2xl p-5 sm:p-6">
+        <h3 class="text-sm sm:text-base font-extrabold text-[#0f2537] mb-4">Identificación del Registro</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nombre completo *</label>
+            <input type="text" id="common-nombre" required placeholder="Ej. Laura Gómez" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Cargo *</label>
+            <input type="text" id="common-cargo" required placeholder="Ej. Ingeniera Hidráulica" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Ciclo N° *</label>
+            <input type="text" id="common-ciclo" required placeholder="Ej. Ciclo 01" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Entregable del ciclo *</label>
+            <input type="text" id="common-entregable" required placeholder="Ej. Diseño hidráulico red" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario Planeación -->
+      <form id="form-plan" onsubmit="savePlaneacion(event)" class="space-y-6 fade-in-panel">
+        <div class="card-elevated rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
+            <span class="w-7 h-7 rounded-xl step-badge text-white text-xs font-extrabold flex items-center justify-center">1</span>
+            <h3 class="text-base font-extrabold text-[#0f2537]">¿Con qué cuento? y mis tareas</h3>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Horas disponibles en el ciclo *</label>
+            <input type="number" id="plan-horas-disp" min="1" value="40" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Criterio de terminado (¿Cómo se comprueba que está listo?) *</label>
+            <textarea id="plan-criterio" rows="2" required placeholder="Ej. Archivo validado y memoria firmada." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600"></textarea>
+          </div>
+          <div class="pt-4 flex justify-end">
+            <button type="submit" class="px-6 py-3 bg-[#0f2537] hover:bg-sky-800 text-white text-sm font-bold rounded-xl shadow-md transition">Guardar Planeación</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-db" class="hidden space-y-6 fade-in-panel">
+      <div class="card-elevated rounded-2xl overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+          <thead class="bg-[#0f2537] text-white">
+            <tr>
+              <th class="px-4 py-3.5 text-left font-bold">Ciclo</th>
+              <th class="px-4 py-3.5 text-left font-bold">Profesional</th>
+              <th class="px-4 py-3.5 text-left font-bold">Entregable</th>
+            </tr>
+          </thead>
+          <tbody id="db-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // CONFIGURACIÓN CLAVE
+    const WEBHOOK_KEY = 'cied_cc_f01_webhook_v3';
+    const RECORDS_KEY = 'cied_cc_f01_records_v3';
+    const PASS_KEY = 'cied_cc_f01_editor_pass_v3';
+    
+    // Aquí va tu URL de Apps Script que termina en /exec
+    const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwkV1zEwgnsye9jfdrQhp3WRXdDmo5FCvnjhQ-SXByXtF0a7bm39R-9foa3JFjVMFmNkg/exec';
+
+    let records = [];
+    let isEditorAuthenticated = false;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      if(!localStorage.getItem(PASS_KEY)) localStorage.setItem(PASS_KEY, 'CIED2026');
+    });
+
+    function loadData() {
+      const raw = localStorage.getItem(RECORDS_KEY);
+      if (raw) records = JSON.parse(raw);
+    }
+
+    function saveToLocal() {
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+    }
+
+    function showToast(msg, type) {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      div.className = `p-4 rounded-xl shadow-lg text-sm font-bold text-white pointer-events-auto transition-all ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      div.innerText = msg;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 4000);
+    }
+
+    function openEditorLoginModal() { document.getElementById('editor-login-modal').classList.remove('hidden'); }
+    function closeEditorLoginModal() { document.getElementById('editor-login-modal').classList.add('hidden'); }
+
+    function submitEditorLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('editor-password-input').value;
+      if (pass === localStorage.getItem(PASS_KEY)) {
+        isEditorAuthenticated = true;
+        closeEditorLoginModal();
+        document.getElementById('btn-editor-access').classList.add('hidden');
+        document.getElementById('btn-editor-logout').classList.remove('hidden');
+        ['tab-btn-db', 'tab-btn-kpis', 'tab-btn-editor'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        });
+        switchTab('editor');
+        showToast('Acceso concedido', 'success');
+      } else {
+        showToast('Contraseña incorrecta', 'error');
+      }
+    }
+
+    function logoutEditor() {
+      isEditorAuthenticated = false;
+      document.getElementById('btn-editor-access').classList.remove('hidden');
+      document.getElementById('btn-editor-logout').classList.add('hidden');
+      ['tab-btn-db', 'tab-btn-kpis', 'tab-btn-editor'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+      switchTab('form');
+    }
+
+    function switchTab(tab) {
+      ['form', 'db', 'kpis', 'editor'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        document.getElementById(`tab-btn-${t}`).classList.remove('tab-active');
+        document.getElementById(`tab-btn-${t}`).classList.add('tab-inactive');
+      });
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-btn-${tab}`).classList.add('tab-active');
+      document.getElementById(`tab-btn-${tab}`).classList.remove('tab-inactive');
+      if (tab === 'db') renderDB();
+    }
+
+    function savePlaneacion(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('common-nombre').value.trim();
+      const cargo = document.getElementById('common-cargo').value.trim();
+      const ciclo = document.getElementById('common-ciclo').value.trim();
+      const entregable = document.getElementById('common-entregable').value.trim();
+      const horas = document.getElementById('plan-horas-disp').value;
+      const criterio = document.getElementById('plan-criterio').value.trim();
+
+      if (!nombre || !ciclo || !entregable) return showToast('Completa los campos obligatorios', 'error');
+
+      const newRecord = {
+        id: `${ciclo} | ${nombre} | ${entregable}`,
+        ciclo, nombre, cargo, entregable,
+        planeacion: { horasDisponibles: horas, criterio }
+      };
+
+      // Actualizar o agregar
+      const idx = records.findIndex(r => r.id === newRecord.id);
+      if (idx >= 0) records[idx] = newRecord;
+      else records.push(newRecord);
+
+      saveToLocal();
+      sendToWebhook('Planeacion', newRecord);
+      showToast('Guardado localmente. Sincronizando...', 'success');
+    }
+
+    function sendToWebhook(etapa, record) {
+      const url = localStorage.getItem(WEBHOOK_KEY) || DEFAULT_WEBHOOK_URL;
+      if (!url) return;
+
+      // Usamos text/plain para evitar bloqueos de CORS en GitHub Pages y Google Sites
+      fetch(url, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ etapa, timestamp: new Date().toISOString(), record })
+      })
+      .then(res => res.json())
+      .then(data => {
+        console.log('✅ Sincronizado con Google Sheets:', data);
+        showToast('Sincronizado con la nube exitosamente', 'success');
+      })
+      .catch(err => {
+        console.error('❌ Error de sincronización:', err);
+        showToast('Error al enviar a Google Sheets. Revisa la URL.', 'error');
+      });
+    }
+
+    function renderDB() {
+      const tbody = document.getElementById('db-tbody');
+      tbody.innerHTML = '';
+      records.forEach(r => {
+        tbody.innerHTML += `
+          <tr>
+            <td class="px-4 py-3 font-bold text-[#0f2537]">${r.ciclo}</td>
+            <td class="px-4 py-3 font-semibold text-slate-800">${r.nombre}</td>
+            <td class="px-4 py-3 text-slate-600">${r.entregable}</td>
+          </tr>
+        `;
+      });
+      document.getElementById('badge-count').innerText = records.length;
+    }
+  </script>
+</body>
+</html>
