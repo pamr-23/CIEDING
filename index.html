@@ -12,10 +12,6 @@
     .card-elevated { background-color: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
     .step-badge { background: linear-gradient(135deg, #0284c7 0%, #1f3a52 100%); }
     input:focus, select:focus, textarea:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1); }
-    
-    /* Estilos personalizados para los nuevos controles */
-    .toggle-checkbox:checked { right: 0; border-color: #059669; }
-    .toggle-checkbox:checked + .toggle-label { background-color: #059669; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-12">
@@ -111,7 +107,7 @@
         </div>
       </div>
 
-      <!-- SECCIÓN 4 (CON TOGGLE MEJORADO) -->
+      <!-- SECCIÓN 4 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
           <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">4</span>
@@ -146,7 +142,7 @@
         </button>
       </div>
 
-      <!-- SECCIÓN 5 (CON TOGGLE MEJORADO) -->
+      <!-- SECCIÓN 5 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
           <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">5</span>
@@ -255,12 +251,18 @@
   <script>
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwkV1zEwgnsye9jfdrQhp3WRXdDmo5FCvnjhQ-SXByXtF0a7bm39R-9foa3JFjVMFmNkg/exec';
 
-    // Lógica para los Toggles (Interruptores)
-    const toggleTemplate = (clase) => `
-      <label class="inline-flex items-center cursor-pointer">
-        <input type="checkbox" class="${clase} sr-only peer" />
-        <div class="relative w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
-      </label>
+    // Plantilla del selector Sí / No
+    const selectSiNoTemplate = (clase) => `
+      <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden shadow-sm">
+        <label class="cursor-pointer">
+          <input type="radio" name="radio-${clase}" value="Sí" class="peer sr-only ${clase}" checked />
+          <div class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white peer-checked:bg-emerald-500 peer-checked:text-white transition-colors border-r border-slate-300 hover:bg-slate-50">Sí</div>
+        </label>
+        <label class="cursor-pointer">
+          <input type="radio" name="radio-${clase}" value="No" class="peer sr-only ${clase}" />
+          <div class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white peer-checked:bg-rose-500 peer-checked:text-white transition-colors hover:bg-slate-50">No</div>
+        </label>
+      </div>
     `;
 
     function showToast(msg, type) {
@@ -280,7 +282,9 @@
         <td class="p-2"><input type="text" class="ins-nombre w-full border border-slate-300 rounded-lg p-2 text-sm" placeholder="Ej. Topografía" /></td>
         <td class="p-2"><input type="text" class="ins-quien w-full border border-slate-300 rounded-lg p-2 text-sm" placeholder="Área" /></td>
         <td class="p-2"><input type="date" class="ins-fecha w-full border border-slate-300 rounded-lg p-2 text-sm text-slate-600" /></td>
-        <td class="p-2 text-center">${toggleTemplate('ins-tengo')}</td>
+        <td class="p-2 text-center flex justify-center items-center h-full pt-3">
+          ${selectSiNoTemplate('ins-tengo')}
+        </td>
       `;
       tbody.appendChild(tr);
     }
@@ -296,7 +300,9 @@
         <td class="p-2"><input type="text" class="tar-depende w-full border border-slate-300 rounded-lg p-2 text-sm" /></td>
         <td class="p-2"><input type="number" class="tar-seg1 w-full border border-slate-300 rounded-lg p-2 text-sm text-center" /></td>
         <td class="p-2"><input type="number" class="tar-seg2 w-full border border-slate-300 rounded-lg p-2 text-sm text-center" /></td>
-        <td class="p-2 text-center">${toggleTemplate('tar-hecha')}</td>
+        <td class="p-2 text-center flex justify-center items-center h-full pt-3">
+          ${selectSiNoTemplate('tar-hecha')}
+        </td>
       `;
       tbody.appendChild(tr);
     }
@@ -327,11 +333,12 @@
       document.querySelectorAll('.insumo-row').forEach(tr => {
         const nombre = tr.querySelector('.ins-nombre').value;
         if(nombre) {
+          const tengo = tr.querySelector('.ins-tengo:checked').value;
           insumos.push({
             nombre: nombre,
             quien: tr.querySelector('.ins-quien').value,
             fecha: tr.querySelector('.ins-fecha').value,
-            tengo: tr.querySelector('.ins-tengo').checked ? 'Sí' : 'No'
+            tengo: tengo
           });
         }
       });
@@ -340,6 +347,7 @@
       document.querySelectorAll('.tarea-row').forEach(tr => {
         const nombre = tr.querySelector('.tar-nombre').value;
         if(nombre) {
+          const hecha = tr.querySelector('.tar-hecha:checked').value;
           tareas.push({
             nombre: nombre,
             horas: tr.querySelector('.tar-horas').value,
@@ -347,7 +355,7 @@
             depende: tr.querySelector('.tar-depende').value,
             seg1: tr.querySelector('.tar-seg1').value,
             seg2: tr.querySelector('.tar-seg2').value,
-            hecha: tr.querySelector('.tar-hecha').checked ? 'Sí' : 'No'
+            hecha: hecha
           });
         }
       });
@@ -416,7 +424,6 @@
       });
     }
 
-    // Inicializar tablas con una fila vacía al cargar la página
     window.onload = function() {
       addInsumo();
       addTarea();
