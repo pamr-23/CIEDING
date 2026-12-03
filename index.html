@@ -12,6 +12,10 @@
     .card-elevated { background-color: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
     .step-badge { background: linear-gradient(135deg, #0284c7 0%, #1f3a52 100%); }
     input:focus, select:focus, textarea:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1); }
+    
+    /* Estilos personalizados para los nuevos controles */
+    .toggle-checkbox:checked { right: 0; border-color: #059669; }
+    .toggle-checkbox:checked + .toggle-label { background-color: #059669; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-12">
@@ -35,31 +39,31 @@
           <h2 class="text-lg font-extrabold text-[#0f2537]">¿Quién soy en este ciclo?</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div><label class="block text-xs font-bold mb-1">Nombre completo *</label><input type="text" id="nombre" required class="w-full rounded-lg border p-2 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Cargo *</label><input type="text" id="cargo" required class="w-full rounded-lg border p-2 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Ciclo N° *</label><input type="text" id="ciclo" required class="w-full rounded-lg border p-2 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Fecha Planificación *</label><input type="date" id="fecha_plan" required class="w-full rounded-lg border p-2 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Fecha Inicio (Del) *</label><input type="date" id="del" required class="w-full rounded-lg border p-2 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Fecha Fin (Al) *</label><input type="date" id="al" required class="w-full rounded-lg border p-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Nombre completo *</label><input type="text" id="nombre" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Cargo *</label><input type="text" id="cargo" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Ciclo N° *</label><input type="text" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Fecha Planificación *</label><input type="date" id="fecha_plan" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Fecha Inicio (Del) *</label><input type="date" id="del" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Fecha Fin (Al) *</label><input type="date" id="al" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-bold mb-1">Área Especializada Principal *</label>
-            <select id="area" required class="w-full rounded-lg border p-2 text-sm">
+            <select id="area" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
               <option value="">Selecciona...</option>
               <option>Hidráulica</option><option>Hidrología</option><option>Topografía</option><option>Geodesia</option><option>Geotecnia</option><option>Estructural</option><option>Eléctrica</option><option>Ambiental</option><option>Social</option><option>Presupuesto</option><option>SIG / CAD</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Área de Apoyo</label>
-            <select id="area_apoyo" class="w-full rounded-lg border p-2 text-sm">
+            <select id="area_apoyo" class="w-full rounded-lg border p-2.5 text-sm bg-white">
               <option value="Ninguna">Ninguna</option>
               <option>Hidráulica</option><option>Hidrología</option><option>Topografía</option><option>Geodesia</option><option>Geotecnia</option><option>Estructural</option><option>Eléctrica</option><option>Ambiental</option><option>Social</option><option>Presupuesto</option><option>SIG / CAD</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Mi Rol en el ciclo *</label>
-            <select id="rol" required class="w-full rounded-lg border p-2 text-sm">
+            <select id="rol" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
               <option>Equipo de Desarrollo Técnico</option>
               <option>Líder de Área / revisor técnico</option>
               <option>Apoyo (dibujo, campo, digitación)</option>
@@ -68,7 +72,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">Proyectos activos en los que participo (máx 3) *</label>
-          <textarea id="proyectos" required rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea>
+          <textarea id="proyectos" required rows="2" class="w-full rounded-lg border p-2.5 text-sm"></textarea>
         </div>
       </div>
 
@@ -79,14 +83,14 @@
           <h2 class="text-lg font-extrabold text-[#0f2537]">¿Para qué estoy trabajando?</h2>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <div><label class="block text-xs font-bold mb-1">Proyecto *</label><input type="text" id="proyecto" required class="w-full rounded-lg border p-2 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Producto *</label><input type="text" id="producto" required class="w-full rounded-lg border p-2 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Entregable *</label><input type="text" id="entregable" required class="w-full rounded-lg border p-2 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">¿Quién lo usa? *</label><input type="text" id="quien_usa" required class="w-full rounded-lg border p-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Proyecto *</label><input type="text" id="proyecto" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Producto *</label><input type="text" id="producto" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Entregable *</label><input type="text" id="entregable" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">¿Quién lo usa? *</label><input type="text" id="quien_usa" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">Este entregable sirve para... *</label>
-          <input type="text" id="sirve_para" required class="w-full rounded-lg border p-2 text-sm" />
+          <input type="text" id="sirve_para" required class="w-full rounded-lg border p-2.5 text-sm" />
         </div>
       </div>
 
@@ -98,84 +102,80 @@
         </div>
         <div>
           <label class="block text-xs font-bold mb-1">Escribe cómo compruebas que está listo (criterio de terminado) *</label>
-          <textarea id="criterio" required rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea>
+          <textarea id="criterio" required rows="2" class="w-full rounded-lg border p-2.5 text-sm"></textarea>
         </div>
         <div class="flex flex-wrap gap-4 pt-2">
-          <label class="flex items-center gap-2 text-sm"><input type="checkbox" value="Verificado por mí" class="verif-check" /> Lo verifiqué yo</label>
-          <label class="flex items-center gap-2 text-sm"><input type="checkbox" value="Soportes en carpeta" class="verif-check" /> Archivos en la carpeta</label>
-          <label class="flex items-center gap-2 text-sm"><input type="checkbox" value="Revisado por Líder" class="verif-check" /> Revisado por Líder</label>
+          <label class="flex items-center gap-2 text-sm cursor-pointer hover:text-sky-700 transition"><input type="checkbox" value="Verificado por mí" class="verif-check rounded text-sky-600 w-4 h-4" /> Lo verifiqué yo</label>
+          <label class="flex items-center gap-2 text-sm cursor-pointer hover:text-sky-700 transition"><input type="checkbox" value="Soportes en carpeta" class="verif-check rounded text-sky-600 w-4 h-4" /> Archivos en la carpeta</label>
+          <label class="flex items-center gap-2 text-sm cursor-pointer hover:text-sky-700 transition"><input type="checkbox" value="Revisado por Líder" class="verif-check rounded text-sky-600 w-4 h-4" /> Revisado por Líder</label>
         </div>
       </div>
 
-      <!-- SECCIÓN 4 -->
+      <!-- SECCIÓN 4 (CON TOGGLE MEJORADO) -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
           <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">4</span>
           <h2 class="text-lg font-extrabold text-[#0f2537]">¿Con qué cuento?</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4">
-          <div><label class="block text-xs font-bold mb-1">Horas disponibles (B) *</label><input type="number" id="horas_disp" required value="40" class="w-full rounded-lg border p-2 text-sm" /></div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Horas disponibles (B) *</label>
+            <input type="number" id="horas_disp" required value="40" class="w-full rounded-lg border p-2.5 text-sm" />
+          </div>
         </div>
         
-        <label class="block text-xs font-bold mb-2">Insumos requeridos</label>
-        <div class="overflow-x-auto border border-slate-200 rounded-lg">
-          <table class="min-w-full divide-y divide-slate-200 text-xs">
-            <thead class="bg-slate-100">
+        <label class="block text-xs font-bold mb-2 text-slate-700">Insumos requeridos</label>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-sm">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+            <thead class="bg-slate-50 text-slate-700">
               <tr>
-                <th class="px-2 py-2 text-left">Insumo</th>
-                <th class="px-2 py-2 text-left">Quién lo entrega</th>
-                <th class="px-2 py-2 text-left">Fecha</th>
-                <th class="px-2 py-2 text-center">Lo tengo (Sí/No)</th>
+                <th class="px-3 py-3 text-left font-bold">Insumo que necesito</th>
+                <th class="px-3 py-3 text-left font-bold">¿Quién lo entrega?</th>
+                <th class="px-3 py-3 text-left font-bold">Fecha</th>
+                <th class="px-3 py-3 text-center font-bold">Lo tengo</th>
               </tr>
             </thead>
-            <tbody id="insumos-tbody">
-              <tr class="insumo-row">
-                <td class="p-1"><input type="text" class="ins-nombre w-full border rounded p-1" placeholder="Ej. Topografía" /></td>
-                <td class="p-1"><input type="text" class="ins-quien w-full border rounded p-1" placeholder="Área" /></td>
-                <td class="p-1"><input type="date" class="ins-fecha w-full border rounded p-1" /></td>
-                <td class="p-1 text-center"><input type="checkbox" class="ins-tengo" /></td>
-              </tr>
+            <tbody id="insumos-tbody" class="divide-y divide-slate-100 bg-white">
+              <!-- Filas dinámicas -->
             </tbody>
           </table>
         </div>
-        <button type="button" onclick="addInsumo()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg mt-2">+ Agregar Insumo</button>
+        <button type="button" onclick="addInsumo()" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-3.5 py-2 rounded-xl mt-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          Agregar Insumo
+        </button>
       </div>
 
-      <!-- SECCIÓN 5 -->
+      <!-- SECCIÓN 5 (CON TOGGLE MEJORADO) -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
           <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">5</span>
           <h2 class="text-lg font-extrabold text-[#0f2537]">Mis tareas para lograr el entregable</h2>
         </div>
-        <div class="overflow-x-auto border border-slate-200 rounded-lg">
-          <table class="min-w-full divide-y divide-slate-200 text-xs">
+        <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-sm">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
             <thead class="bg-[#0f2537] text-white">
               <tr>
-                <th class="px-2 py-2 text-left">Tarea</th>
-                <th class="px-2 py-2 text-left">Horas est.</th>
-                <th class="px-2 py-2 text-left">Fecha</th>
-                <th class="px-2 py-2 text-left">Depende de / restricción</th>
-                <th class="px-2 py-2 text-center">Seg 1 %</th>
-                <th class="px-2 py-2 text-center">Seg 2 %</th>
-                <th class="px-2 py-2 text-center">Hecha</th>
+                <th class="px-3 py-3 text-left font-bold min-w-[150px]">Tarea (verbo + qué)</th>
+                <th class="px-3 py-3 text-left font-bold w-20">Horas est.</th>
+                <th class="px-3 py-3 text-left font-bold w-32">Fecha</th>
+                <th class="px-3 py-3 text-left font-bold min-w-[120px]">Depende de / restricción</th>
+                <th class="px-3 py-3 text-center font-bold w-20">Seg 1 %</th>
+                <th class="px-3 py-3 text-center font-bold w-20">Seg 2 %</th>
+                <th class="px-3 py-3 text-center font-bold w-24">Hecha</th>
               </tr>
             </thead>
-            <tbody id="tareas-tbody">
-              <tr class="tarea-row">
-                <td class="p-1"><input type="text" class="tar-nombre w-full border rounded p-1" placeholder="Verbo + qué" /></td>
-                <td class="p-1"><input type="number" class="tar-horas w-full border rounded p-1" oninput="calcularHoras()" /></td>
-                <td class="p-1"><input type="date" class="tar-fecha w-full border rounded p-1" /></td>
-                <td class="p-1"><input type="text" class="tar-depende w-full border rounded p-1" /></td>
-                <td class="p-1"><input type="number" class="tar-seg1 w-full border rounded p-1" /></td>
-                <td class="p-1"><input type="number" class="tar-seg2 w-full border rounded p-1" /></td>
-                <td class="p-1 text-center"><input type="checkbox" class="tar-hecha" /></td>
-              </tr>
+            <tbody id="tareas-tbody" class="divide-y divide-slate-100 bg-white">
+              <!-- Filas dinámicas -->
             </tbody>
           </table>
         </div>
-        <button type="button" onclick="addTarea()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg mt-2">+ Agregar Tarea</button>
+        <button type="button" onclick="addTarea()" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-3.5 py-2 rounded-xl mt-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          Agregar Tarea
+        </button>
         
-        <div class="flex justify-end items-center gap-4 mt-2 bg-slate-50 p-3 rounded-lg">
+        <div class="flex justify-end items-center gap-4 mt-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
           <span class="text-sm font-bold text-slate-700">Total Horas Estimadas (A): <span id="total-horas-est" class="text-[#0f2537] font-extrabold">0</span> h</span>
           <input type="hidden" id="horas_est" value="0" />
         </div>
@@ -188,12 +188,12 @@
           <h2 class="text-lg font-extrabold text-[#0f2537]">Seguimiento (Semanas 1 y 2)</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div><label class="block text-xs font-bold mb-1">Restricciones encontradas</label><textarea id="restricciones" rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea></div>
-          <div><label class="block text-xs font-bold mb-1">Propuesta de solución</label><textarea id="propuesta_solucion" rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Restricciones encontradas</label><textarea id="restricciones" rows="2" class="w-full rounded-lg border p-2.5 text-sm"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Propuesta de solución</label><textarea id="propuesta_solucion" rows="2" class="w-full rounded-lg border p-2.5 text-sm"></textarea></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div><label class="block text-xs font-bold mb-1">Ajuste acordado con el Gestor</label><textarea id="ajuste_acordado" rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea></div>
-          <div><label class="block text-xs font-bold mb-1">Área que genera la restricción</label><input type="text" id="area_restriccion" class="w-full rounded-lg border p-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold mb-1">Ajuste acordado con el Gestor</label><textarea id="ajuste_acordado" rows="2" class="w-full rounded-lg border p-2.5 text-sm"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Área que genera la restricción</label><input type="text" id="area_restriccion" class="w-full rounded-lg border p-2.5 text-sm" /></div>
         </div>
       </div>
 
@@ -207,23 +207,23 @@
           <div class="space-y-3">
             <label class="block text-xs font-bold mb-2">Estado de mi entregable *</label>
             <div class="space-y-2">
-              <label class="flex items-center gap-2 text-sm"><input type="radio" name="estado" value="Terminado" checked onchange="toggleMotivos()" /> Terminado (Cumple criterio)</label>
-              <label class="flex items-center gap-2 text-sm"><input type="radio" name="estado" value="No terminado" onchange="toggleMotivos()" /> No terminado (Pasa al siguiente ciclo)</label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="estado" value="Terminado" checked onchange="toggleMotivos()" class="text-emerald-600 focus:ring-emerald-500" /> Terminado (Cumple criterio)</label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="estado" value="No terminado" onchange="toggleMotivos()" class="text-rose-600 focus:ring-rose-500" /> No terminado (Pasa al siguiente ciclo)</label>
             </div>
           </div>
           <div class="space-y-3">
-            <div><label class="block text-xs font-bold mb-1">Horas Reales Usadas *</label><input type="number" id="horas_reales" required class="w-full rounded-lg border p-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">N° Reprocesos / Correcciones *</label><input type="number" id="reprocesos" required value="0" class="w-full rounded-lg border p-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">Horas Reales Usadas *</label><input type="number" id="horas_reales" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">N° Reprocesos / Correcciones *</label><input type="number" id="reprocesos" required value="0" class="w-full rounded-lg border p-2.5 text-sm" /></div>
           </div>
         </div>
         
-        <div id="box-motivos" class="bg-rose-50 border border-rose-200 p-4 rounded-xl hidden space-y-2">
+        <div id="box-motivos" class="bg-rose-50 border border-rose-200 p-4 rounded-xl hidden space-y-2 transition-all">
           <label class="block text-xs font-bold text-rose-800 mb-1">Si no se terminó, ¿por qué?</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="motivo-check" value="Faltó insumo de otra área" /> Faltó insumo de otra área</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="motivo-check" value="Subestimé el tiempo" /> Subestimé el tiempo</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="motivo-check" value="Cambió el alcance" /> Cambió el alcance</label>
-            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="motivo-check" value="Atendí otro proyecto" /> Atendí otro proyecto</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="motivo-check rounded text-rose-600" value="Faltó insumo de otra área" /> Faltó insumo de otra área</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="motivo-check rounded text-rose-600" value="Subestimé el tiempo" /> Subestimé el tiempo</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="motivo-check rounded text-rose-600" value="Cambió el alcance" /> Cambió el alcance</label>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="motivo-check rounded text-rose-600" value="Atendí otro proyecto" /> Atendí otro proyecto</label>
           </div>
           <div class="pt-2">
             <input type="text" id="otro_motivo" placeholder="Otro motivo (especificar)" class="w-full rounded-lg border border-rose-300 p-2 text-sm" />
@@ -238,13 +238,13 @@
           <h2 class="text-lg font-extrabold text-[#0f2537]">Retroalimentación</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div><label class="block text-xs font-bold mb-1">Lo que funcionó y debo repetir</label><textarea id="funciono" rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea></div>
-          <div><label class="block text-xs font-bold mb-1">Lo que cambiaré en el próximo ciclo</label><textarea id="cambiare" rows="2" class="w-full rounded-lg border p-2 text-sm"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Lo que funcionó y debo repetir</label><textarea id="funciono" rows="2" class="w-full rounded-lg border p-2.5 text-sm"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Lo que cambiaré en el próximo ciclo</label><textarea id="cambiare" rows="2" class="w-full rounded-lg border p-2.5 text-sm"></textarea></div>
         </div>
       </div>
 
       <div class="flex justify-end pt-4">
-        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">
+        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition transform hover:-translate-y-0.5">
           Guardar y Enviar a Google Sheets
         </button>
       </div>
@@ -254,6 +254,14 @@
 
   <script>
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwkV1zEwgnsye9jfdrQhp3WRXdDmo5FCvnjhQ-SXByXtF0a7bm39R-9foa3JFjVMFmNkg/exec';
+
+    // Lógica para los Toggles (Interruptores)
+    const toggleTemplate = (clase) => `
+      <label class="inline-flex items-center cursor-pointer">
+        <input type="checkbox" class="${clase} sr-only peer" />
+        <div class="relative w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+      </label>
+    `;
 
     function showToast(msg, type) {
       const container = document.getElementById('toast-container');
@@ -267,12 +275,12 @@
     function addInsumo() {
       const tbody = document.getElementById('insumos-tbody');
       const tr = document.createElement('tr');
-      tr.className = 'insumo-row';
+      tr.className = 'insumo-row hover:bg-slate-50 transition';
       tr.innerHTML = `
-        <td class="p-1"><input type="text" class="ins-nombre w-full border rounded p-1" placeholder="Insumo" /></td>
-        <td class="p-1"><input type="text" class="ins-quien w-full border rounded p-1" placeholder="Área" /></td>
-        <td class="p-1"><input type="date" class="ins-fecha w-full border rounded p-1" /></td>
-        <td class="p-1 text-center"><input type="checkbox" class="ins-tengo" /></td>
+        <td class="p-2"><input type="text" class="ins-nombre w-full border border-slate-300 rounded-lg p-2 text-sm" placeholder="Ej. Topografía" /></td>
+        <td class="p-2"><input type="text" class="ins-quien w-full border border-slate-300 rounded-lg p-2 text-sm" placeholder="Área" /></td>
+        <td class="p-2"><input type="date" class="ins-fecha w-full border border-slate-300 rounded-lg p-2 text-sm text-slate-600" /></td>
+        <td class="p-2 text-center">${toggleTemplate('ins-tengo')}</td>
       `;
       tbody.appendChild(tr);
     }
@@ -280,15 +288,15 @@
     function addTarea() {
       const tbody = document.getElementById('tareas-tbody');
       const tr = document.createElement('tr');
-      tr.className = 'tarea-row';
+      tr.className = 'tarea-row hover:bg-slate-50 transition';
       tr.innerHTML = `
-        <td class="p-1"><input type="text" class="tar-nombre w-full border rounded p-1" placeholder="Verbo + qué" /></td>
-        <td class="p-1"><input type="number" class="tar-horas w-full border rounded p-1" oninput="calcularHoras()" /></td>
-        <td class="p-1"><input type="date" class="tar-fecha w-full border rounded p-1" /></td>
-        <td class="p-1"><input type="text" class="tar-depende w-full border rounded p-1" /></td>
-        <td class="p-1"><input type="number" class="tar-seg1 w-full border rounded p-1" /></td>
-        <td class="p-1"><input type="number" class="tar-seg2 w-full border rounded p-1" /></td>
-        <td class="p-1 text-center"><input type="checkbox" class="tar-hecha" /></td>
+        <td class="p-2"><input type="text" class="tar-nombre w-full border border-slate-300 rounded-lg p-2 text-sm" placeholder="Verbo + qué" /></td>
+        <td class="p-2"><input type="number" class="tar-horas w-full border border-slate-300 rounded-lg p-2 text-sm" oninput="calcularHoras()" /></td>
+        <td class="p-2"><input type="date" class="tar-fecha w-full border border-slate-300 rounded-lg p-2 text-sm text-slate-600" /></td>
+        <td class="p-2"><input type="text" class="tar-depende w-full border border-slate-300 rounded-lg p-2 text-sm" /></td>
+        <td class="p-2"><input type="number" class="tar-seg1 w-full border border-slate-300 rounded-lg p-2 text-sm text-center" /></td>
+        <td class="p-2"><input type="number" class="tar-seg2 w-full border border-slate-300 rounded-lg p-2 text-sm text-center" /></td>
+        <td class="p-2 text-center">${toggleTemplate('tar-hecha')}</td>
       `;
       tbody.appendChild(tr);
     }
@@ -315,7 +323,6 @@
     function saveForm(e) {
       e.preventDefault();
 
-      // 1. Recolectar Insumos
       const insumos = [];
       document.querySelectorAll('.insumo-row').forEach(tr => {
         const nombre = tr.querySelector('.ins-nombre').value;
@@ -329,7 +336,6 @@
         }
       });
 
-      // 2. Recolectar Tareas
       const tareas = [];
       document.querySelectorAll('.tarea-row').forEach(tr => {
         const nombre = tr.querySelector('.tar-nombre').value;
@@ -346,13 +352,11 @@
         }
       });
 
-      // 3. Recolectar Verificaciones y Motivos
       const verificaciones = Array.from(document.querySelectorAll('.verif-check:checked')).map(cb => cb.value).join(' | ');
       const motivos = Array.from(document.querySelectorAll('.motivo-check:checked')).map(cb => cb.value).join(' | ');
       const otroMotivo = document.getElementById('otro_motivo').value;
       const motivoFinal = motivos + (otroMotivo ? ' | Otro: ' + otroMotivo : '');
 
-      // 4. Armar Objeto
       const record = {
         id: Date.now().toString(),
         nombre: document.getElementById('nombre').value,
@@ -401,6 +405,7 @@
           document.getElementById('tareas-tbody').innerHTML = '';
           addInsumo();
           addTarea();
+          calcularHoras();
         } else {
           showToast('Error: ' + data.error, 'error');
         }
@@ -410,6 +415,12 @@
         showToast('Error de conexión con Apps Script.', 'error');
       });
     }
+
+    // Inicializar tablas con una fila vacía al cargar la página
+    window.onload = function() {
+      addInsumo();
+      addTarea();
+    };
   </script>
 </body>
 </html>
