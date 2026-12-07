@@ -15,25 +15,20 @@
 <body class="min-h-screen flex flex-col pb-12">
 
   <header class="glass-header text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto px-4 py-4">
+    <div class="max-w-5xl mx-auto px-4 py-4">
       <h1 class="text-xl font-extrabold tracking-tight">Planeación de Ciclo (Sprint Backlog)</h1>
       <p class="text-xs text-slate-300">CIED Ingeniería S.A.S. · Fase de Inicio</p>
     </div>
   </header>
 
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
-
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
     <form id="form-planeacion" onsubmit="enviarPlaneacion(event)" class="space-y-6">
       
-      <!-- IDENTIFICACIÓN -->
+      <!-- SECCIÓN 1: IDENTIFICACIÓN -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
-        <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">1. Identificación</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">Sprint / Ciclo *</label>
-            <input type="text" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. 10" />
-          </div>
+        <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">1. ¿Quién soy en este ciclo?</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div><label class="block text-xs font-bold mb-1">Sprint / Ciclo *</label><input type="text" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. 10" /></div>
           <div>
             <label class="block text-xs font-bold mb-1">Profesional *</label>
             <select id="nombre" required class="w-full rounded-lg border p-2.5 text-sm bg-white" onchange="actualizarArea(this)">
@@ -42,20 +37,54 @@
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Área *</label>
-            <input type="text" id="area" required readonly class="w-full rounded-lg border p-2.5 text-sm bg-slate-100" placeholder="Se asigna solo" />
+            <select id="area" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
+              <option value="">Selecciona...</option>
+              <option>Hidráulica</option><option>Estructural</option><option>Geotecnia</option><option>SIG / CAD</option><option>Presupuesto</option><option>Ambiental</option><option>Social</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Rol *</label>
+            <select id="rol" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
+              <option>Equipo de Desarrollo Técnico</option>
+              <option>Líder de Área</option>
+              <option>Apoyo</option>
+            </select>
           </div>
         </div>
       </div>
 
-      <!-- TAREAS -->
+      <!-- SECCIÓN 2: CADENA DE VALOR -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">2. ¿Para qué estoy trabajando?</h2>
+        <div>
+          <label class="block text-xs font-bold mb-1">¿Quién usa el entregable después? *</label>
+          <input type="text" id="quien_usa" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. Área de Presupuesto" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Criterio de Terminado (¿Cómo se comprueba que está listo?) *</label>
+          <textarea id="criterio" required rows="2" class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. Archivo .inp validado sin presiones negativas..."></textarea>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 3: INSUMOS -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-          <h2 class="text-lg font-extrabold text-[#0f2537]">2. Tareas del Ciclo</h2>
+          <h2 class="text-lg font-extrabold text-[#0f2537]">3. ¿Con qué cuento? (Insumos)</h2>
+          <button type="button" onclick="addInsumo()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Insumo</button>
+        </div>
+        <div id="insumos-container" class="space-y-3">
+          <!-- Insumos dinámicos -->
+        </div>
+      </div>
+
+      <!-- SECCIÓN 4: TAREAS -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <h2 class="text-lg font-extrabold text-[#0f2537]">4. Mis tareas para lograr el entregable</h2>
           <button type="button" onclick="addTarea()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Tarea</button>
         </div>
-        
-        <div id="tareas-container" class="space-y-3">
-          <!-- Las tareas se generan aquí -->
+        <div id="tareas-container" class="space-y-4">
+          <!-- Tareas dinámicas -->
         </div>
       </div>
 
@@ -67,37 +96,55 @@
   </main>
 
   <script>
+    // AQUÍ ESTÁ TU URL DE APPS SCRIPT (Verifica que sea la correcta)
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
+    
     let catContratos = {};
     let catProfesionales = [];
 
-    // Cargar catálogos desde Excel
     async function cargarCatalogos() {
       try {
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
-        
         catContratos = data.contratos;
         catProfesionales = data.profesionales;
 
-        // Llenar select de profesionales
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
         catProfesionales.forEach(p => {
           selProf.innerHTML += `<option value="${p.nombre}" data-area="${p.area}">${p.nombre}</option>`;
         });
 
-        addTarea(); // Agregar primera tarea por defecto
+        addTarea(); 
+        addInsumo();
       } catch (e) {
-        alert('Error cargando catálogos. Verifica la URL de Apps Script y que el script tenga permisos.');
+        alert('Error cargando catálogos. Revisa la URL del Webhook.');
       }
     }
 
     function actualizarArea(sel) {
       const area = sel.options[sel.selectedIndex].getAttribute('data-area');
-      document.getElementById('area').value = area || '';
+      if(area) document.getElementById('area').value = area;
     }
 
+    // INSUMOS
+    function addInsumo() {
+      const container = document.getElementById('insumos-container');
+      const div = document.createElement('div');
+      div.className = 'insumo-row grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 relative';
+      div.innerHTML = `
+        <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
+        <div class="md:col-span-2"><input type="text" class="insumo-nombre w-full rounded border p-2 text-sm" placeholder="¿Qué insumo necesito?" /></div>
+        <div><input type="text" class="insumo-quien w-full rounded border p-2 text-sm" placeholder="¿Quién lo entrega?" /></div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold">¿Ya se solicitó?</label>
+          <input type="checkbox" class="insumo-solicitado w-4 h-4 text-sky-600 rounded" />
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    // TAREAS
     function addTarea() {
       const container = document.getElementById('tareas-container');
       const div = document.createElement('div');
@@ -109,7 +156,7 @@
       }
 
       div.innerHTML = `
-        <button type="button" onclick="this.closest('.tarea-row').remove()" class="absolute top-2 right-2 text-rose-500 font-bold hover:text-rose-700">✕</button>
+        <button type="button" onclick="this.closest('.tarea-row').remove()" class="absolute top-2 right-2 text-rose-500 font-bold">✕</button>
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pr-6">
           <div>
@@ -128,7 +175,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div class="md:col-span-2">
-            <label class="block text-xs font-bold mb-1">Descripción del Entregable / Tarea *</label>
+            <label class="block text-xs font-bold mb-1">Entregable / Tarea *</label>
             <input type="text" class="tarea-desc w-full rounded border p-2 text-sm" required placeholder="Ej. Informe Técnico" />
           </div>
           <div>
@@ -148,7 +195,6 @@
       const card = selContrato.closest('.tarea-row');
       const selProd = card.querySelector('.tarea-producto');
       const contrato = selContrato.value;
-      
       selProd.innerHTML = '<option value="">Selecciona producto...</option>';
       if (catContratos[contrato]) {
         catContratos[contrato].forEach(p => {
@@ -157,14 +203,30 @@
       }
     }
 
+    // ENVIAR
     function enviarPlaneacion(e) {
       e.preventDefault();
       
       const nombre = document.getElementById('nombre').value;
       const ciclo = document.getElementById('ciclo').value;
       const area = document.getElementById('area').value;
+      const rol = document.getElementById('rol').value;
+      const quienUsa = document.getElementById('quien_usa').value;
+      const criterio = document.getElementById('criterio').value;
 
       if(!nombre) return alert("Selecciona tu nombre");
+
+      const insumos = [];
+      document.querySelectorAll('.insumo-row').forEach(row => {
+        const nom = row.querySelector('.insumo-nombre').value;
+        if(nom) {
+          insumos.push({
+            nombre: nom,
+            quien: row.querySelector('.insumo-quien').value,
+            solicitado: row.querySelector('.insumo-solicitado').checked ? 'Sí' : 'No'
+          });
+        }
+      });
 
       const tareas = [];
       document.querySelectorAll('.tarea-row').forEach(row => {
@@ -190,6 +252,10 @@
         nombre: nombre,
         ciclo: ciclo,
         area: area,
+        rol: rol,
+        quienUsa: quienUsa,
+        criterio: criterio,
+        insumos: insumos,
         tareas: tareas
       };
 
@@ -202,10 +268,12 @@
       .then(res => res.json())
       .then(data => {
         if(data.ok) {
-          alert('¡Planeación guardada en Sprint_Backlog!');
+          alert('¡Planeación guardada en Excel!');
           document.getElementById('form-planeacion').reset();
           document.getElementById('tareas-container').innerHTML = '';
+          document.getElementById('insumos-container').innerHTML = '';
           addTarea();
+          addInsumo();
         } else {
           alert('Error: ' + data.error);
         }
