@@ -24,7 +24,7 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
     <form id="form-planeacion" onsubmit="enviarPlaneacion(event)" class="space-y-6">
       
-      <!-- SECCIÓN 1: IDENTIFICACIÓN -->
+      <!-- SECCIÓN 1 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">1. ¿Quién soy en este ciclo?</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -53,7 +53,7 @@
         </div>
       </div>
 
-      <!-- SECCIÓN 2: CADENA DE VALOR -->
+      <!-- SECCIÓN 2 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">2. ¿Para qué estoy trabajando?</h2>
         <div>
@@ -66,26 +66,22 @@
         </div>
       </div>
 
-      <!-- SECCIÓN 3: INSUMOS -->
+      <!-- SECCIÓN 3 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
           <h2 class="text-lg font-extrabold text-[#0f2537]">3. ¿Con qué cuento? (Insumos)</h2>
           <button type="button" onclick="addInsumo()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Insumo</button>
         </div>
-        <div id="insumos-container" class="space-y-3">
-          <!-- Insumos dinámicos -->
-        </div>
+        <div id="insumos-container" class="space-y-3"></div>
       </div>
 
-      <!-- SECCIÓN 4: TAREAS -->
+      <!-- SECCIÓN 4 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
           <h2 class="text-lg font-extrabold text-[#0f2537]">4. Mis tareas para lograr el entregable</h2>
           <button type="button" onclick="addTarea()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Tarea</button>
         </div>
-        <div id="tareas-container" class="space-y-4">
-          <!-- Tareas dinámicas -->
-        </div>
+        <div id="tareas-container" class="space-y-4"></div>
       </div>
 
       <div class="flex justify-end pt-4">
@@ -96,9 +92,7 @@
   </main>
 
   <script>
-    // AQUÍ ESTÁ TU URL DE APPS SCRIPT (Verifica que sea la correcta)
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
-    
     let catContratos = {};
     let catProfesionales = [];
 
@@ -106,8 +100,8 @@
       try {
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
-        catContratos = data.contratos;
-        catProfesionales = data.profesionales;
+        catContratos = data.contratos || {};
+        catProfesionales = data.profesionales || [];
 
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
@@ -118,7 +112,7 @@
         addTarea(); 
         addInsumo();
       } catch (e) {
-        alert('Error cargando catálogos. Revisa la URL del Webhook.');
+        alert('Error cargando catálogos. Revisa la URL o los permisos de Apps Script.');
       }
     }
 
@@ -127,24 +121,41 @@
       if(area) document.getElementById('area').value = area;
     }
 
-    // INSUMOS
+    // SECCIÓN 3: INSUMOS (Con botones Sí/No)
     function addInsumo() {
       const container = document.getElementById('insumos-container');
       const div = document.createElement('div');
-      div.className = 'insumo-row grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 relative';
+      div.className = 'insumo-row grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 relative items-center';
+      
       div.innerHTML = `
-        <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
-        <div class="md:col-span-2"><input type="text" class="insumo-nombre w-full rounded border p-2 text-sm" placeholder="¿Qué insumo necesito?" /></div>
-        <div><input type="text" class="insumo-quien w-full rounded border p-2 text-sm" placeholder="¿Quién lo entrega?" /></div>
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-bold">¿Ya se solicitó?</label>
-          <input type="checkbox" class="insumo-solicitado w-4 h-4 text-sky-600 rounded" />
+        <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold flex items-center justify-center shadow-sm">X</button>
+        
+        <div class="md:col-span-2">
+          <input type="text" class="insumo-nombre w-full rounded border border-slate-300 p-2 text-sm" placeholder="¿Qué insumo necesito?" />
+        </div>
+        
+        <div>
+          <input type="text" class="insumo-quien w-full rounded border border-slate-300 p-2 text-sm" placeholder="¿Quién lo entrega?" />
+        </div>
+        
+        <div class="flex items-center justify-center gap-2">
+          <span class="text-xs font-bold text-slate-600">¿Ya se solicitó?</span>
+          <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden shadow-sm">
+            <label class="cursor-pointer">
+              <input type="radio" name="sol_${Date.now()}" value="Sí" class="peer sr-only insumo-solicitado" checked />
+              <div class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white peer-checked:bg-emerald-500 peer-checked:text-white transition-colors border-r border-slate-300 hover:bg-slate-50">Sí</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="sol_${Date.now()}" value="No" class="peer sr-only insumo-solicitado" />
+              <div class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white peer-checked:bg-rose-500 peer-checked:text-white transition-colors hover:bg-slate-50">No</div>
+            </label>
+          </div>
         </div>
       `;
       container.appendChild(div);
     }
 
-    // TAREAS
+    // SECCIÓN 4: TAREAS (Con ayuda de prioridad)
     function addTarea() {
       const container = document.getElementById('tareas-container');
       const div = document.createElement('div');
@@ -154,22 +165,27 @@
       for (let c in catContratos) {
         optionsContratos += `<option value="${c}">${c}</option>`;
       }
+      if (Object.keys(catContratos).length === 0) {
+        optionsContratos = '<option value="">Escribe un contrato nuevo abajo</option>';
+      }
 
       div.innerHTML = `
-        <button type="button" onclick="this.closest('.tarea-row').remove()" class="absolute top-2 right-2 text-rose-500 font-bold">✕</button>
+        <button type="button" onclick="this.closest('.tarea-row').remove()" class="absolute top-2 right-2 text-rose-500 font-bold hover:text-rose-700">✕</button>
         
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pr-6">
           <div>
             <label class="block text-xs font-bold mb-1">Contrato *</label>
-            <select class="tarea-contrato w-full rounded border p-2 text-sm" onchange="actualizarProductos(this)" required>
+            <select class="tarea-contrato w-full rounded border p-2 text-sm mb-1" onchange="actualizarProductos(this)">
               ${optionsContratos}
             </select>
+            <input type="text" class="tarea-contrato-manual w-full rounded border border-dashed border-slate-300 p-2 text-sm bg-white" placeholder="O escribe el contrato aquí (si no está)" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Producto *</label>
-            <select class="tarea-producto w-full rounded border p-2 text-sm" required>
-              <option value="">Primero elige contrato...</option>
+            <select class="tarea-producto w-full rounded border p-2 text-sm mb-1">
+              <option value="">Elige contrato o escribe abajo...</option>
             </select>
+            <input type="text" class="tarea-producto-manual w-full rounded border border-dashed border-slate-300 p-2 text-sm bg-white" placeholder="O escribe el producto aquí (si es nuevo)" />
           </div>
         </div>
 
@@ -184,7 +200,8 @@
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Prioridad (1-5) *</label>
-            <input type="number" class="tarea-prioridad w-full rounded border p-2 text-sm" required min="1" max="5" value="1" />
+            <input type="number" class="tarea-prioridad w-full rounded border p-2 text-sm mb-1" required min="1" max="5" value="1" />
+            <p class="text-[10px] text-slate-500 leading-tight">1 = Máxima prioridad / Urgente.<br>5 = Baja prioridad / Puede esperar.</p>
           </div>
         </div>
       `;
@@ -203,7 +220,6 @@
       }
     }
 
-    // ENVIAR
     function enviarPlaneacion(e) {
       e.preventDefault();
       
@@ -223,15 +239,21 @@
           insumos.push({
             nombre: nom,
             quien: row.querySelector('.insumo-quien').value,
-            solicitado: row.querySelector('.insumo-solicitado').checked ? 'Sí' : 'No'
+            solicitado: row.querySelector('.insumo-solicitado:checked').value // Captura Sí o No
           });
         }
       });
 
       const tareas = [];
       document.querySelectorAll('.tarea-row').forEach(row => {
-        const contrato = row.querySelector('.tarea-contrato').value;
-        const producto = row.querySelector('.tarea-producto').value;
+        const selectContrato = row.querySelector('.tarea-contrato').value;
+        const manualContrato = row.querySelector('.tarea-contrato-manual').value;
+        const contrato = manualContrato || selectContrato;
+
+        const selectProducto = row.querySelector('.tarea-producto').value;
+        const manualProducto = row.querySelector('.tarea-producto-manual').value;
+        const producto = manualProducto || selectProducto;
+
         const desc = row.querySelector('.tarea-desc').value;
         
         if(contrato && producto && desc) {
@@ -246,17 +268,10 @@
         }
       });
 
-      if(tareas.length === 0) return alert("Agrega al menos una tarea");
+      if(tareas.length === 0) return alert("Completa Contrato, Producto y Descripción en al menos una tarea");
 
       const record = {
-        nombre: nombre,
-        ciclo: ciclo,
-        area: area,
-        rol: rol,
-        quienUsa: quienUsa,
-        criterio: criterio,
-        insumos: insumos,
-        tareas: tareas
+        nombre, ciclo, area, rol, quienUsa, criterio, insumos, tareas
       };
 
       fetch(WEBHOOK_URL, {
@@ -268,12 +283,11 @@
       .then(res => res.json())
       .then(data => {
         if(data.ok) {
-          alert('¡Planeación guardada en Excel!');
+          alert('¡Planeación guardada en Entrada_Datos!');
           document.getElementById('form-planeacion').reset();
           document.getElementById('tareas-container').innerHTML = '';
           document.getElementById('insumos-container').innerHTML = '';
-          addTarea();
-          addInsumo();
+          addTarea(); addInsumo();
         } else {
           alert('Error: ' + data.error);
         }
