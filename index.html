@@ -165,9 +165,6 @@
       for (let c in catContratos) {
         optionsContratos += `<option value="${c}">${c}</option>`;
       }
-      if (Object.keys(catContratos).length === 0) {
-        optionsContratos = '<option value="">Escribe un contrato nuevo abajo</option>';
-      }
 
       div.innerHTML = `
         <button type="button" onclick="this.closest('.tarea-row').remove()" class="absolute top-2 right-2 text-rose-500 font-bold hover:text-rose-700">✕</button>
@@ -212,8 +209,12 @@
       const card = selContrato.closest('.tarea-row');
       const selProd = card.querySelector('.tarea-producto');
       const contrato = selContrato.value;
+      
+      // Limpiamos el select de productos
       selProd.innerHTML = '<option value="">Selecciona producto...</option>';
-      if (catContratos[contrato]) {
+      
+      // Si el contrato existe en el catálogo, llenamos los productos
+      if (contrato && catContratos[contrato]) {
         catContratos[contrato].forEach(p => {
           selProd.innerHTML += `<option value="${p}">${p}</option>`;
         });
@@ -239,7 +240,7 @@
           insumos.push({
             nombre: nom,
             quien: row.querySelector('.insumo-quien').value,
-            solicitado: row.querySelector('.insumo-solicitado:checked').value // Captura Sí o No
+            solicitado: row.querySelector('.insumo-solicitado:checked').value
           });
         }
       });
