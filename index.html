@@ -3,367 +3,217 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CC-F01 | Planificación del Ciclo — CIED Ingeniería S.A.S.</title>
+  <title>Planeación de Ciclo - CIED</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    .glass-header { background: linear-gradient(135deg, #0f2537 0%, #1f3a52 55%, #2b5476 100%); }
+    .glass-header { background: linear-gradient(135deg, #0f2537 0%, #1f3a52 100%); }
     .card-elevated { background-color: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
-    .step-badge { background: linear-gradient(135deg, #0284c7 0%, #1f3a52 100%); }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-12">
 
   <header class="glass-header text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-4">
-      <h1 class="text-xl font-extrabold tracking-tight">Ficha de Planificación del Ciclo (CC-F01)</h1>
-      <p class="text-xs text-slate-300">CIED Ingeniería S.A.S. · Fase de Planeación</p>
+    <div class="max-w-4xl mx-auto px-4 py-4">
+      <h1 class="text-xl font-extrabold tracking-tight">Planeación de Ciclo (Sprint Backlog)</h1>
+      <p class="text-xs text-slate-300">CIED Ingeniería S.A.S. · Fase de Inicio</p>
     </div>
   </header>
 
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
-    <form id="ficha-form" onsubmit="saveForm(event)" class="space-y-6">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8">
+    <form id="form-planeacion" onsubmit="enviarPlaneacion(event)" class="space-y-6">
       
-      <!-- SECCIÓN 1: DATOS DEL PROFESIONAL -->
+      <!-- IDENTIFICACIÓN -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
-        <div class="flex items-center gap-3 pb-3 border-b border-slate-200">
-          <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">1</span>
-          <h2 class="text-lg font-extrabold text-[#0f2537]">Datos del Profesional</h2>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div><label class="block text-xs font-bold mb-1">Nombre completo *</label><input type="text" id="nombre" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Cargo *</label><input type="text" id="cargo" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Ciclo N° *</label><input type="text" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Fecha Planificación *</label><input type="date" id="fecha_plan" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Fecha Inicio (Del) *</label><input type="date" id="del" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
-          <div><label class="block text-xs font-bold mb-1">Fecha Fin (Al) *</label><input type="date" id="al" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
-        </div>
+        <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">1. Identificación</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label class="block text-xs font-bold mb-1">Área Especializada Principal *</label>
-            <select id="area" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
-              <option value="">Selecciona...</option>
-              <option>Hidráulica</option><option>Hidrología</option><option>Topografía</option><option>Geodesia</option><option>Geotecnia</option><option>Estructural</option><option>Eléctrica</option><option>Ambiental</option><option>Social</option><option>Presupuesto</option><option>SIG / CAD</option>
+            <label class="block text-xs font-bold mb-1">Sprint / Ciclo *</label>
+            <input type="text" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. 10" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Profesional *</label>
+            <select id="nombre" required class="w-full rounded-lg border p-2.5 text-sm bg-white" onchange="actualizarArea(this)">
+              <option value="">Cargando...</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">Área de Apoyo</label>
-            <select id="area_apoyo" class="w-full rounded-lg border p-2.5 text-sm bg-white">
-              <option value="Ninguna">Ninguna</option>
-              <option>Hidráulica</option><option>Hidrología</option><option>Topografía</option><option>Geodesia</option><option>Geotecnia</option><option>Estructural</option><option>Eléctrica</option><option>Ambiental</option><option>Social</option><option>Presupuesto</option><option>SIG / CAD</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Mi Rol en el ciclo *</label>
-            <select id="rol" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
-              <option>Equipo de Desarrollo Técnico</option>
-              <option>Líder de Área / revisor técnico</option>
-              <option>Apoyo (dibujo, campo, digitación)</option>
-            </select>
+            <label class="block text-xs font-bold mb-1">Área *</label>
+            <input type="text" id="area" required readonly class="w-full rounded-lg border p-2.5 text-sm bg-slate-100" placeholder="Se asigna solo" />
           </div>
         </div>
       </div>
 
-      <!-- SECCIÓN 2, 3, 4 Y 5: PROYECTOS Y PRODUCTOS -->
+      <!-- TAREAS -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-          <div class="flex items-center gap-3">
-            <span class="w-8 h-8 rounded-lg step-badge text-white font-extrabold flex items-center justify-center">2</span>
-            <h2 class="text-lg font-extrabold text-[#0f2537]">Proyectos y Productos (Planificación)</h2>
-          </div>
-          <button type="button" onclick="addProyecto()" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-3.5 py-2 rounded-xl transition shadow-sm border border-sky-200">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            Agregar Proyecto / Producto
-          </button>
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <h2 class="text-lg font-extrabold text-[#0f2537]">2. Tareas del Ciclo</h2>
+          <button type="button" onclick="addTarea()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Tarea</button>
         </div>
         
-        <div id="proyectos-container" class="space-y-6">
-          <!-- Las tarjetas de proyectos/productos se generan aquí dinámicamente -->
+        <div id="tareas-container" class="space-y-3">
+          <!-- Las tareas se generan aquí -->
         </div>
       </div>
 
       <div class="flex justify-end pt-4">
-        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition transform hover:-translate-y-0.5">
-          Guardar Planificación Completa
-        </button>
+        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Guardar Planeación</button>
       </div>
 
     </form>
   </main>
 
   <script>
-    const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwkV1zEwgnsye9jfdrQhp3WRXdDmo5FCvnjhQ-SXByXtF0a7bm39R-9foa3JFjVMFmNkg/exec';
+    const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
+    let catContratos = {};
+    let catProfesionales = [];
 
-    function showToast(msg, type) {
-      const container = document.getElementById('toast-container');
-      const div = document.createElement('div');
-      div.className = `p-4 rounded-xl shadow-lg text-sm font-bold text-white transition-all ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`;
-      div.innerText = msg;
-      container.appendChild(div);
-      setTimeout(() => div.remove(), 4000);
+    // Cargar catálogos desde Excel
+    async function cargarCatalogos() {
+      try {
+        const res = await fetch(WEBHOOK_URL);
+        const data = await res.json();
+        
+        catContratos = data.contratos;
+        catProfesionales = data.profesionales;
+
+        // Llenar select de profesionales
+        const selProf = document.getElementById('nombre');
+        selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
+        catProfesionales.forEach(p => {
+          selProf.innerHTML += `<option value="${p.nombre}" data-area="${p.area}">${p.nombre}</option>`;
+        });
+
+        addTarea(); // Agregar primera tarea por defecto
+      } catch (e) {
+        alert('Error cargando catálogos. Verifica la URL de Apps Script y que el script tenga permisos.');
+      }
     }
 
-    const selectSiNoTemplate = (clase) => `
-      <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden shadow-sm">
-        <label class="cursor-pointer">
-          <input type="radio" name="radio-${clase}-${uuid()}" value="Sí" class="peer sr-only ${clase}" checked />
-          <div class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white peer-checked:bg-emerald-500 peer-checked:text-white transition-colors border-r border-slate-300 hover:bg-slate-50">Sí</div>
-        </label>
-        <label class="cursor-pointer">
-          <input type="radio" name="radio-${clase}-${uuid()}" value="No" class="peer sr-only ${clase}" />
-          <div class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-white peer-checked:bg-rose-500 peer-checked:text-white transition-colors hover:bg-slate-50">No</div>
-        </label>
-      </div>
-    `;
+    function actualizarArea(sel) {
+      const area = sel.options[sel.selectedIndex].getAttribute('data-area');
+      document.getElementById('area').value = area || '';
+    }
 
-    function uuid() { return 'id-' + Math.random().toString(36).substr(2, 9); }
-
-    function addProyecto() {
-      const container = document.getElementById('proyectos-container');
-      const projId = uuid();
-      
+    function addTarea() {
+      const container = document.getElementById('tareas-container');
       const div = document.createElement('div');
-      div.className = 'proyecto-card border border-slate-200 rounded-xl p-5 bg-slate-50 relative space-y-5 shadow-sm';
+      div.className = 'tarea-row border border-slate-200 rounded-xl p-4 bg-slate-50 relative space-y-3';
       
+      let optionsContratos = '<option value="">Selecciona contrato...</option>';
+      for (let c in catContratos) {
+        optionsContratos += `<option value="${c}">${c}</option>`;
+      }
+
       div.innerHTML = `
-        <button type="button" onclick="this.closest('.proyecto-card').remove()" class="absolute top-4 right-4 text-rose-500 hover:text-rose-700 bg-white rounded-full p-1 shadow-sm border border-slate-200" title="Eliminar este proyecto">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pr-8">
+        <button type="button" onclick="this.closest('.tarea-row').remove()" class="absolute top-2 right-2 text-rose-500 font-bold hover:text-rose-700">✕</button>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pr-6">
           <div>
-            <label class="block text-xs font-bold text-[#0f2537] mb-1">Proyecto (Contrato / Municipio) *</label>
-            <input type="text" class="proy-nombre w-full rounded-lg border p-2 text-sm" required placeholder="Ej. Contrato 045 - Acueducto Neiva" />
+            <label class="block text-xs font-bold mb-1">Contrato *</label>
+            <select class="tarea-contrato w-full rounded border p-2 text-sm" onchange="actualizarProductos(this)" required>
+              ${optionsContratos}
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#0f2537] mb-1">Producto (Unidad Contractual) *</label>
-            <input type="text" class="proy-producto w-full rounded-lg border p-2 text-sm" required placeholder="Ej. Diseño Hidráulico Red Matriz" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0f2537] mb-1">¿Quién usa el entregable? *</label>
-            <input type="text" class="proy-quien-usa w-full rounded-lg border p-2 text-sm" required placeholder="Ej. Área de Presupuesto" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#0f2537] mb-1">¿Para qué sirve este entregable? *</label>
-            <input type="text" class="proy-sirve-para w-full rounded-lg border p-2 text-sm" required placeholder="Ej. Dimensionar diámetros..." />
+            <label class="block text-xs font-bold mb-1">Producto *</label>
+            <select class="tarea-producto w-full rounded border p-2 text-sm" required>
+              <option value="">Primero elige contrato...</option>
+            </select>
           </div>
         </div>
 
-        <div class="border-t border-slate-200 pt-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-bold text-[#0f2537] mb-1">Criterio de terminado (¿Cómo se comprueba?) *</label>
-              <textarea class="proy-criterio w-full rounded-lg border p-2 text-sm" required rows="2"></textarea>
-              <div class="flex flex-wrap gap-4 pt-2">
-                <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="proy-verif-check rounded text-sky-600" value="Verificado por mí" /> Verificado por mí</label>
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-[#0f2537] mb-1">Resultado Verificable / Soporte *</label>
-              <input type="text" class="proy-resultado w-full rounded-lg border p-2 text-sm" required placeholder="Ej. Archivo .pdf, modelo, excel, etc." />
-              
-              <div class="mt-3 flex items-center gap-4 bg-white p-2 rounded-lg border border-slate-200">
-                <span class="text-xs font-bold text-[#0f2537]">¿Subido a carpeta de Drive?</span>
-                ${selectSiNoTemplate('proy-drive')}
-              </div>
-            </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold mb-1">Descripción del Entregable / Tarea *</label>
+            <input type="text" class="tarea-desc w-full rounded border p-2 text-sm" required placeholder="Ej. Informe Técnico" />
           </div>
-          <div class="mt-4">
-            <label class="block text-xs font-bold text-[#0f2537] mb-1">Horas disponibles para este producto (B) *</label>
-            <input type="number" class="proy-horas-disp w-full rounded-lg border p-2 text-sm" required value="40" />
+          <div>
+            <label class="block text-xs font-bold mb-1">Puntos (días) *</label>
+            <input type="number" class="tarea-puntos w-full rounded border p-2 text-sm" required min="0.5" step="0.5" value="1" />
           </div>
-        </div>
-
-        <!-- Insumos del producto -->
-        <div class="border-t border-slate-200 pt-4">
-          <div class="flex justify-between items-center mb-2">
-            <label class="block text-xs font-bold text-[#0f2537]">Insumos requeridos</label>
-            <button type="button" onclick="addInsumo(this)" class="text-[11px] font-bold text-sky-700 bg-sky-100 px-2 py-1 rounded hover:bg-sky-200 transition">+ Añadir Insumo</button>
-          </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-lg bg-white">
-            <table class="min-w-full text-xs">
-              <thead class="bg-slate-100 text-slate-700">
-                <tr>
-                  <th class="px-2 py-2 text-left">Insumo</th>
-                  <th class="px-2 py-2 text-left">Quién entrega</th>
-                  <th class="px-2 py-2 text-left">Fecha</th>
-                  <th class="px-2 py-2 text-center">Lo tengo</th>
-                </tr>
-              </thead>
-              <tbody class="insumos-body divide-y divide-slate-100">
-                <!-- Filas de insumos -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Tareas del producto -->
-        <div class="border-t border-slate-200 pt-4">
-          <div class="flex justify-between items-center mb-2">
-            <label class="block text-xs font-bold text-[#0f2537]">Tareas para lograr el entregable</label>
-            <button type="button" onclick="addTarea(this)" class="text-[11px] font-bold text-sky-700 bg-sky-100 px-2 py-1 rounded hover:bg-sky-200 transition">+ Añadir Tarea</button>
-          </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-lg bg-white">
-            <table class="min-w-full text-xs">
-              <thead class="bg-[#0f2537] text-white">
-                <tr>
-                  <th class="px-2 py-2 text-left">Tarea (verbo + qué)</th>
-                  <th class="px-2 py-2 text-left w-16">Horas</th>
-                  <th class="px-2 py-2 text-left w-32">Fecha</th>
-                  <th class="px-2 py-2 text-left">Depende de</th>
-                </tr>
-              </thead>
-              <tbody class="tareas-body divide-y divide-slate-100">
-                <!-- Filas de tareas -->
-              </tbody>
-            </table>
-          </div>
-          <div class="flex justify-end items-center gap-2 mt-2">
-            <span class="text-xs font-bold text-slate-700">Total Horas Estimadas (A):</span>
-            <span class="total-horas-est text-sm font-extrabold text-[#0f2537]">0</span> <span class="text-xs font-bold">h</span>
+          <div>
+            <label class="block text-xs font-bold mb-1">Prioridad (1-5) *</label>
+            <input type="number" class="tarea-prioridad w-full rounded border p-2 text-sm" required min="1" max="5" value="1" />
           </div>
         </div>
       `;
       container.appendChild(div);
+    }
+
+    function actualizarProductos(selContrato) {
+      const card = selContrato.closest('.tarea-row');
+      const selProd = card.querySelector('.tarea-producto');
+      const contrato = selContrato.value;
       
-      addInsumo(div.querySelector('button[onclick^="addInsumo"]'));
-      addTarea(div.querySelector('button[onclick^="addTarea"]'));
+      selProd.innerHTML = '<option value="">Selecciona producto...</option>';
+      if (catContratos[contrato]) {
+        catContratos[contrato].forEach(p => {
+          selProd.innerHTML += `<option value="${p}">${p}</option>`;
+        });
+      }
     }
 
-    function addInsumo(btn) {
-      const tbody = btn.closest('.proyecto-card').querySelector('.insumos-body');
-      const tr = document.createElement('tr');
-      tr.className = 'insumo-row';
-      tr.innerHTML = `
-        <td class="p-1"><input type="text" class="ins-nombre w-full border rounded p-1.5" placeholder="Insumo" /></td>
-        <td class="p-1"><input type="text" class="ins-quien w-full border rounded p-1.5" placeholder="Área" /></td>
-        <td class="p-1"><input type="date" class="ins-fecha w-full border rounded p-1.5 text-slate-600" /></td>
-        <td class="p-1 text-center flex justify-center items-center pt-2">${selectSiNoTemplate('ins-tengo')}</td>
-      `;
-      tbody.appendChild(tr);
-    }
-
-    function addTarea(btn) {
-      const card = btn.closest('.proyecto-card');
-      const tbody = card.querySelector('.tareas-body');
-      const tr = document.createElement('tr');
-      tr.className = 'tarea-row';
-      tr.innerHTML = `
-        <td class="p-1"><input type="text" class="tar-nombre w-full border rounded p-1.5" placeholder="Verbo + qué" /></td>
-        <td class="p-1"><input type="number" class="tar-horas w-full border rounded p-1.5" oninput="calcularHorasCard(this)" /></td>
-        <td class="p-1"><input type="date" class="tar-fecha w-full border rounded p-1.5 text-slate-600" /></td>
-        <td class="p-1"><input type="text" class="tar-depende w-full border rounded p-1.5" /></td>
-      `;
-      tbody.appendChild(tr);
-    }
-
-    function calcularHorasCard(input) {
-      const card = input.closest('.proyecto-card');
-      let total = 0;
-      card.querySelectorAll('.tar-horas').forEach(inp => {
-        total += parseFloat(inp.value) || 0;
-      });
-      card.querySelector('.total-horas-est').innerText = total;
-    }
-
-    function saveForm(e) {
+    function enviarPlaneacion(e) {
       e.preventDefault();
+      
+      const nombre = document.getElementById('nombre').value;
+      const ciclo = document.getElementById('ciclo').value;
+      const area = document.getElementById('area').value;
 
-      const proyectos = [];
-      document.querySelectorAll('.proyecto-card').forEach(card => {
-        const insumos = [];
-        card.querySelectorAll('.insumo-row').forEach(tr => {
-          const nombre = tr.querySelector('.ins-nombre').value;
-          if(nombre) {
-            insumos.push({
-              nombre: nombre,
-              quien: tr.querySelector('.ins-quien').value,
-              fecha: tr.querySelector('.ins-fecha').value,
-              tengo: tr.querySelector('.ins-tengo:checked').value
-            });
-          }
-        });
+      if(!nombre) return alert("Selecciona tu nombre");
 
-        const tareas = [];
-        let totalHorasEst = 0;
-        card.querySelectorAll('.tarea-row').forEach(tr => {
-          const nombre = tr.querySelector('.tar-nombre').value;
-          if(nombre) {
-            const horas = parseFloat(tr.querySelector('.tar-horas').value) || 0;
-            totalHorasEst += horas;
-            tareas.push({
-              nombre: nombre,
-              horas: horas,
-              fecha: tr.querySelector('.tar-fecha').value,
-              depende: tr.querySelector('.tar-depende').value
-            });
-          }
-        });
-
-        const verificaciones = Array.from(card.querySelectorAll('.proy-verif-check:checked')).map(cb => cb.value).join(' | ');
-
-        proyectos.push({
-          proyecto: card.querySelector('.proy-nombre').value,
-          producto: card.querySelector('.proy-producto').value,
-          quienUsa: card.querySelector('.proy-quien-usa').value,
-          sirvePara: card.querySelector('.proy-sirve-para').value,
-          criterio: card.querySelector('.proy-criterio').value,
-          resultadoVerificable: card.querySelector('.proy-resultado').value, // NUEVO CAMPO
-          subidoDrive: card.querySelector('.proy-drive:checked').value, // NUEVO CAMPO
-          verificaciones: verificaciones,
-          horasDisponibles: card.querySelector('.proy-horas-disp').value,
-          horasEstimadas: totalHorasEst,
-          insumos: insumos,
-          tareas: tareas
-        });
+      const tareas = [];
+      document.querySelectorAll('.tarea-row').forEach(row => {
+        const contrato = row.querySelector('.tarea-contrato').value;
+        const producto = row.querySelector('.tarea-producto').value;
+        const desc = row.querySelector('.tarea-desc').value;
+        
+        if(contrato && producto && desc) {
+          tareas.push({
+            id: 'S' + ciclo + '-' + Math.floor(Math.random() * 10000),
+            contrato: contrato,
+            producto: producto,
+            descripcion: desc,
+            puntos: parseFloat(row.querySelector('.tarea-puntos').value),
+            prioridad: row.querySelector('.tarea-prioridad').value
+          });
+        }
       });
+
+      if(tareas.length === 0) return alert("Agrega al menos una tarea");
 
       const record = {
-        id: Date.now().toString(),
-        nombre: document.getElementById('nombre').value,
-        cargo: document.getElementById('cargo').value,
-        ciclo: document.getElementById('ciclo').value,
-        fechaPlan: document.getElementById('fecha_plan').value,
-        del: document.getElementById('del').value,
-        al: document.getElementById('al').value,
-        area: document.getElementById('area').value,
-        areaApoyo: document.getElementById('area_apoyo').value,
-        rol: document.getElementById('rol').value,
-        proyectos: JSON.stringify(proyectos)
+        nombre: nombre,
+        ciclo: ciclo,
+        area: area,
+        tareas: tareas
       };
-
-      showToast('Enviando planificación a Google Sheets...', 'success');
 
       fetch(WEBHOOK_URL, {
         method: 'POST',
         mode: 'cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ etapa: 'Planificacion', record: record })
+        body: JSON.stringify({ etapa: 'Planeacion', record: record })
       })
       .then(res => res.json())
       .then(data => {
         if(data.ok) {
-          showToast('¡Planificación guardada exitosamente!', 'success');
-          document.getElementById('ficha-form').reset();
-          document.getElementById('proyectos-container').innerHTML = '';
-          addProyecto();
+          alert('¡Planeación guardada en Sprint_Backlog!');
+          document.getElementById('form-planeacion').reset();
+          document.getElementById('tareas-container').innerHTML = '';
+          addTarea();
         } else {
-          showToast('Error: ' + data.error, 'error');
+          alert('Error: ' + data.error);
         }
       })
-      .catch(err => {
-        console.error(err);
-        showToast('Error de conexión con Apps Script.', 'error');
-      });
+      .catch(err => alert('Error de conexión.'));
     }
 
-    window.onload = function() {
-      addProyecto();
-    };
+    window.onload = cargarCatalogos;
   </script>
 </body>
 </html>
