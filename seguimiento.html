@@ -24,21 +24,20 @@
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8">
     <form id="form-seguimiento" onsubmit="enviarSeguimiento(event)" class="space-y-6">
       
-      <!-- IDENTIFICACIÓN -->
+      <!-- IDENTIFICACIÓN (CAMBIADO EL ORDEN) -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">1. Identificación</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold mb-1">Ciclo / Sprint *</label>
-            <select id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm bg-white mb-1">
+            <label class="block text-xs font-bold mb-1">Profesional *</label>
+            <select id="nombre" required class="w-full rounded-lg border p-2.5 text-sm bg-white" onchange="cargarCiclos()">
               <option value="">Cargando...</option>
             </select>
-            <input type="number" id="ciclo-nuevo" class="w-full rounded-lg border border-dashed border-slate-300 p-2.5 text-sm bg-white" placeholder="O escribe un ciclo nuevo (Ej. 10)" />
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">Profesional *</label>
-            <select id="nombre" required class="w-full rounded-lg border p-2.5 text-sm bg-white" onchange="cargarTareas()">
-              <option value="">Cargando...</option>
+            <label class="block text-xs font-bold mb-1">Ciclo / Sprint *</label>
+            <select id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm bg-white" onchange="cargarTareas()">
+              <option value="">Primero selecciona tu nombre...</option>
             </select>
           </div>
         </div>
@@ -48,7 +47,7 @@
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">2. Estado de tus Tareas</h2>
         <div id="tareas-asignadas" class="space-y-3">
-          <p class="text-sm text-slate-500">Selecciona tu nombre para cargar tus tareas...</p>
+          <p class="text-sm text-slate-500">Selecciona tu nombre y ciclo para cargar tus tareas...</p>
         </div>
       </div>
 
@@ -138,7 +137,6 @@
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
     let catProfesionales = [];
     let catContratos = {};
-    let catCiclos = [];
 
     async function cargarCatalogos() {
       try {
@@ -146,7 +144,6 @@
         const data = await res.json();
         catProfesionales = data.profesionales || [];
         catContratos = data.contratos || {};
-        catCiclos = data.ciclos || [];
 
         // Llenar Profesionales
         const selProf = document.getElementById('nombre');
@@ -155,26 +152,57 @@
           selProf.innerHTML += `<option value="${p.nombre}">${p.nombre}</option>`;
         });
 
-        // Llenar Ciclos
-        const selCiclo = document.getElementById('ciclo');
-        selCiclo.innerHTML = '<option value="">Selecciona el ciclo...</option>';
-        catCiclos.forEach(c => {
-          selCiclo.innerHTML += `<option value="${c}">Ciclo ${c}</option>`;
-        });
-        if(catCiclos.length === 0) {
-            selCiclo.innerHTML += `<option value="1">Ciclo 1</option>`;
-        }
-
       } catch (e) {
         alert('Error cargando catálogos.');
       }
     }
 
+    // Nueva función: Al elegir profesional, busca sus ciclos
+    async function cargarCiclos() {
+      const nombre = document.getElementById('nombre').value;
+      const selCiclo = document.getElementById('ciclo');
+      const container = document.getElementById('tareas-asignadas');
+      
+      selCiclo.innerHTML = '<option value="">Cargando ciclos...</option>';
+      container.innerHTML = '<p class="text-sm text-slate-500">Selecciona un ciclo...</p>';
+
+      if(!nombre) {
+        selCiclo.innerHTML = '<option value="">Primero selecciona tu nombre...</option>';
+        return;
+      }
+
+      try {
+        // Le pedimos al Apps Script que nos traiga TODAS las tareas del profesional
+        const res = await fetch(WEBHOOK_URL + '?profesional=' + encodeURIComponent(nombre));
+        const data = await res.json();
+        
+        if(data.ok && data.tareas.length > 0) {
+          // Extraemos los ciclos únicos de las tareas
+          let ciclosUnicos = new Set();
+          data.tareas.forEach(t => {
+            if(t.ciclo) ciclosUnicos.add(t.ciclo);
+          });
+
+          selCiclo.innerHTML = '<option value="">Selecciona el ciclo...</option>';
+          Array.from(ciclosUnicos).sort((a,b) => a - b).forEach(c => {
+            selCiclo.innerHTML += `<option value="${c}">Ciclo ${c}</option>`;
+          });
+        } else {
+          selCiclo.innerHTML = '<option value="">No tienes ciclos registrados</option>';
+        }
+      } catch (e) {
+        selCiclo.innerHTML = '<option value="">Error al conectar</option>';
+      }
+    }
+
+    // Al seleccionar un ciclo, filtra y muestra solo las tareas de ESE ciclo
     async function cargarTareas() {
       const container = document.getElementById('tareas-asignadas');
       const nombre = document.getElementById('nombre').value;
-      if(!nombre) {
-        container.innerHTML = '<p class="text-sm text-slate-500">Selecciona tu nombre...</p>';
+      const ciclo = document.getElementById('ciclo').value;
+      
+      if(!nombre || !ciclo) {
+        container.innerHTML = '<p class="text-sm text-slate-500">Selecciona tu nombre y ciclo...</p>';
         return;
       }
       container.innerHTML = '<p class="text-sm text-blue-500 animate-pulse">Buscando tareas...</p>';
@@ -185,30 +213,40 @@
         
         if(data.ok && data.tareas.length > 0) {
           container.innerHTML = '';
+          let tareasEncontradas = 0;
+          
           data.tareas.forEach(t => {
-            const div = document.createElement('div');
-            div.className = 'tarea-item grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center';
-            div.setAttribute('data-contrato', t.contrato);
-            div.setAttribute('data-producto', t.producto);
-            div.setAttribute('data-entregable', t.entregable);
-            div.innerHTML = `
-              <div class="md:col-span-2">
-                <p class="text-xs font-bold text-slate-500">${t.contrato} | ${t.producto}</p>
-                <p class="text-sm font-semibold text-slate-800">${t.entregable}</p>
-              </div>
-              <div>
-                <select class="tar-estado w-full border p-2 rounded text-sm">
-                  <option ${t.estado === 'Por hacer' ? 'selected' : ''}>Por hacer</option>
-                  <option ${t.estado === 'En curso' ? 'selected' : ''}>En curso</option>
-                  <option ${t.estado === 'Hecha' ? 'selected' : ''}>Hecha</option>
-                </select>
-              </div>
-              <div>
-                <input type="number" class="tar-porcentaje w-full border p-2 rounded text-sm" min="0" max="100" value="${t.porcentaje || 0}" placeholder="% Avance" />
-              </div>
-            `;
-            container.appendChild(div);
+            // Solo mostramos las tareas que pertenecen al ciclo seleccionado
+            if(t.ciclo == ciclo) {
+              tareasEncontradas++;
+              const div = document.createElement('div');
+              div.className = 'tarea-item grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center';
+              div.setAttribute('data-contrato', t.contrato);
+              div.setAttribute('data-producto', t.producto);
+              div.setAttribute('data-entregable', t.entregable);
+              div.innerHTML = `
+                <div class="md:col-span-2">
+                  <p class="text-xs font-bold text-slate-500">${t.contrato} | ${t.producto}</p>
+                  <p class="text-sm font-semibold text-slate-800">${t.entregable}</p>
+                </div>
+                <div>
+                  <select class="tar-estado w-full border p-2 rounded text-sm">
+                    <option ${t.estado === 'Por hacer' ? 'selected' : ''}>Por hacer</option>
+                    <option ${t.estado === 'En curso' ? 'selected' : ''}>En curso</option>
+                    <option ${t.estado === 'Hecha' ? 'selected' : ''}>Hecha</option>
+                  </select>
+                </div>
+                <div>
+                  <input type="number" class="tar-porcentaje w-full border p-2 rounded text-sm" min="0" max="100" value="${t.porcentaje || 0}" placeholder="% Avance" />
+                </div>
+              `;
+              container.appendChild(div);
+            }
           });
+
+          if(tareasEncontradas === 0) {
+            container.innerHTML = '<p class="text-sm text-amber-500">No hay tareas para este ciclo en específico.</p>';
+          }
         } else {
           container.innerHTML = '<p class="text-sm text-rose-500">No tienes tareas asignadas.</p>';
         }
@@ -276,10 +314,7 @@
       e.preventDefault();
       
       const nombre = document.getElementById('nombre').value;
-      const selectCiclo = document.getElementById('ciclo').value;
-      const manualCiclo = document.getElementById('ciclo-nuevo').value;
-      const ciclo = manualCiclo || selectCiclo; // Toma el nuevo si se escribió
-
+      const ciclo = document.getElementById('ciclo').value;
       if(!nombre || !ciclo) return alert("Selecciona tu nombre y el ciclo");
 
       const avances = [];
@@ -346,7 +381,8 @@
           document.getElementById('form-seguimiento').reset();
           document.getElementById('imprevistos-container').innerHTML = '';
           document.getElementById('ausencias-container').innerHTML = '';
-          document.getElementById('tareas-asignadas').innerHTML = '<p class="text-sm text-slate-500">Selecciona tu nombre...</p>';
+          document.getElementById('ciclo').innerHTML = '<option value="">Primero selecciona tu nombre...</option>';
+          document.getElementById('tareas-asignadas').innerHTML = '<p class="text-sm text-slate-500">Selecciona tu nombre y ciclo...</p>';
         } else {
           alert('Error: ' + data.error);
         }
