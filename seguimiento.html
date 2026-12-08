@@ -29,8 +29,11 @@
         <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">1. Identificación</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold mb-1">Sprint / Ciclo *</label>
-            <input type="text" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. 10" />
+            <label class="block text-xs font-bold mb-1">Ciclo / Sprint *</label>
+            <!-- CAMBIO: Ahora es un select condicional -->
+            <select id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
+              <option value="">Cargando...</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Profesional *</label>
@@ -91,7 +94,7 @@
         </div>
       </div>
 
-      <!-- IMPREVISTOS (Con selectores de Contrato y Producto) -->
+      <!-- IMPREVISTOS -->
       <div class="card-elevated rounded-2xl p-6 space-y-4 border-l-4 border-rose-500">
         <div class="flex justify-between items-center border-b border-rose-200 pb-2">
           <div>
@@ -142,12 +145,25 @@
         const data = await res.json();
         catProfesionales = data.profesionales || [];
         catContratos = data.contratos || {};
+        let catCiclos = data.ciclos || [];
 
+        // Llenar Profesionales
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
         catProfesionales.forEach(p => {
           selProf.innerHTML += `<option value="${p.nombre}">${p.nombre}</option>`;
         });
+
+        // Llenar Ciclos (Ahora viene del Excel)
+        const selCiclo = document.getElementById('ciclo');
+        selCiclo.innerHTML = '<option value="">Selecciona el ciclo...</option>';
+        catCiclos.forEach(c => {
+          selCiclo.innerHTML += `<option value="${c}">Ciclo ${c}</option>`;
+        });
+        if(catCiclos.length === 0) {
+            selCiclo.innerHTML += `<option value="1">Ciclo 1</option>`;
+        }
+
       } catch (e) {
         alert('Error cargando catálogos.');
       }
@@ -215,10 +231,7 @@
 
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
-        
-        <div class="md:col-span-2">
-          <input type="text" class="imp-tipo w-full border p-2 rounded text-sm" placeholder="¿Qué pasó? (Ej. Urgencia otro contrato)" />
-        </div>
+        <div class="md:col-span-2"><input type="text" class="imp-tipo w-full border p-2 rounded text-sm" placeholder="¿Qué pasó?" /></div>
         <div>
           <select class="imp-contrato w-full border p-2 rounded text-sm" onchange="actualizarProductosImprevisto(this)">
             ${optionsContratos}
@@ -252,7 +265,7 @@
       div.className = 'ausencia-row grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border relative';
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-amber-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
-        <div><input type="number" class="aus-dias w-full border p-2 rounded text-sm" placeholder="Días de ausencia" min="0.5" step="0.5" /></div>
+        <div><input type="number" class="aus-dias w-full border p-2 rounded text-sm" placeholder="Días" min="0.5" step="0.5" /></div>
         <div class="md:col-span-2"><input type="text" class="aus-motivo w-full border p-2 rounded text-sm" placeholder="Motivo (Ej. Vacaciones)" /></div>
       `;
       container.appendChild(div);
@@ -263,7 +276,7 @@
       
       const nombre = document.getElementById('nombre').value;
       const ciclo = document.getElementById('ciclo').value;
-      if(!nombre) return alert("Selecciona tu nombre");
+      if(!nombre || !ciclo) return alert("Selecciona tu nombre y el ciclo");
 
       const avances = [];
       document.querySelectorAll('.tarea-item').forEach(row => {
