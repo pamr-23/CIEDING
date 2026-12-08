@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Seguimiento de Ciclo - CIED</title>
+  <title>Seguimiento y Cierre - CIED</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -16,15 +16,15 @@
 
   <header class="glass-header text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-4xl mx-auto px-4 py-4">
-      <h1 class="text-xl font-extrabold tracking-tight">Seguimiento de Ciclo</h1>
-      <p class="text-xs text-slate-300">CIED Ingeniería S.A.S. · Fase de Avance e Imprevistos</p>
+      <h1 class="text-xl font-extrabold tracking-tight">Seguimiento y Cierre de Ciclo</h1>
+      <p class="text-xs text-slate-300">CIED Ingeniería S.A.S. · Fase de Ejecución y Cierre</p>
     </div>
   </header>
 
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8">
     <form id="form-seguimiento" onsubmit="enviarSeguimiento(event)" class="space-y-6">
       
-      <!-- IDENTIFICACIÓN -->
+      <!-- 1. IDENTIFICACIÓN -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">1. Identificación</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -41,7 +41,7 @@
         </div>
       </div>
 
-      <!-- TAREAS -->
+      <!-- 2. TAREAS Y AVANCE -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">2. Estado de tus Tareas</h2>
         <div id="tareas-asignadas" class="space-y-3">
@@ -49,23 +49,90 @@
         </div>
       </div>
 
-      <!-- IMPREVISTOS -->
+      <!-- 3. RESTRICCIONES Y AJUSTES -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">3. Seguimiento del Entregable</h2>
+        <div class="grid grid-cols-1 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Restricciones (¿Qué te frenó?)</label>
+            <textarea id="restricciones" rows="2" class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. Faltó topografía, cambios de alcance..."></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Propuesta de Solución (¿Qué propones?)</label>
+            <textarea id="propuesta" rows="2" class="w-full rounded-lg border p-2.5 text-sm" placeholder="Alternativa técnica o de gestión..."></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Ajuste acordado con el Gestor</label>
+            <textarea id="ajuste" rows="2" class="w-full rounded-lg border p-2.5 text-sm" placeholder="Acuerdo definido en reunión..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. CIERRE DEL CICLO -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">4. Cierre del Ciclo</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <label class="block text-xs font-bold mb-2">Estado del entregable *</label>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="estado_final" value="Terminado" checked onchange="toggleMotivos()" /> Terminado (Cumple criterio)</label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="estado_final" value="No terminado" onchange="toggleMotivos()" /> No terminado (Pasa al siguiente ciclo)</label>
+            </div>
+            <p class="text-[11px] text-slate-500 italic mt-2">Lo incompleto no se registra como terminado. Avance no es terminación.</p>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Horas reales usadas *</label>
+              <input type="number" id="horas_reales" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. 38" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">N° de reprocesos / correcciones *</label>
+              <input type="number" id="reprocesos" required value="0" class="w-full rounded-lg border p-2.5 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div id="box-motivos" class="bg-rose-50 border border-rose-200 p-4 rounded-xl hidden mt-4 space-y-2">
+          <label class="block text-xs font-bold text-rose-800 mb-1">Si no se terminó, ¿por qué?</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+            <label class="flex items-center gap-2"><input type="checkbox" class="motivo-check" value="Faltó insumo de otra Área" /> Faltó un insumo de otra Área</label>
+            <label class="flex items-center gap-2"><input type="checkbox" class="motivo-check" value="Cambió el alcance" /> Cambió el alcance</label>
+            <label class="flex items-center gap-2"><input type="checkbox" class="motivo-check" value="Atendió otro proyecto (imprevisto)" /> Atendió otro proyecto (imprevisto)</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. RETROALIMENTACIÓN -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">5. Retroalimentación</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Lo que funcionó y debo repetir</label>
+            <textarea id="funciono" rows="2" class="w-full rounded-lg border p-2.5 text-sm" placeholder="Buenas prácticas..."></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Lo que cambiaré en el próximo ciclo</label>
+            <textarea id="cambiare" rows="2" class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ajustes para el próximo ciclo..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMPREVISTOS Y AUSENCIAS -->
       <div class="card-elevated rounded-2xl p-6 space-y-4 border-l-4 border-rose-500">
         <div class="flex justify-between items-center border-b border-rose-200 pb-2">
           <div>
-            <h2 class="text-lg font-extrabold text-rose-800">3. Registro de Imprevistos</h2>
-            <p class="text-xs text-rose-600">¿Tuviste que apagar algún incendio o hacer trabajo no planificado?</p>
+            <h2 class="text-lg font-extrabold text-rose-800">6. Registro de Imprevistos</h2>
+            <p class="text-xs text-rose-600">Trabajos no planificados que consumieron tu tiempo.</p>
           </div>
           <button type="button" onclick="addImprevisto()" class="text-xs font-bold text-white bg-rose-600 px-3 py-1.5 rounded-lg hover:bg-rose-700 transition">+ Añadir</button>
         </div>
         <div id="imprevistos-container" class="space-y-3"></div>
       </div>
 
-      <!-- AUSENCIAS -->
       <div class="card-elevated rounded-2xl p-6 space-y-4 border-l-4 border-amber-500">
         <div class="flex justify-between items-center border-b border-amber-200 pb-2">
           <div>
-            <h2 class="text-lg font-extrabold text-amber-800">4. Ausencias</h2>
+            <h2 class="text-lg font-extrabold text-amber-800">7. Ausencias</h2>
             <p class="text-xs text-amber-600">Registra si faltaste algún día en este ciclo.</p>
           </div>
           <button type="button" onclick="addAusencia()" class="text-xs font-bold text-white bg-amber-600 px-3 py-1.5 rounded-lg hover:bg-amber-700 transition">+ Añadir</button>
@@ -74,7 +141,7 @@
       </div>
 
       <div class="flex justify-end pt-4">
-        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Guardar Seguimiento</button>
+        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Guardar Seguimiento y Cierre</button>
       </div>
 
     </form>
@@ -103,12 +170,10 @@
     async function cargarTareas() {
       const container = document.getElementById('tareas-asignadas');
       const nombre = document.getElementById('nombre').value;
-      
       if(!nombre) {
         container.innerHTML = '<p class="text-sm text-slate-500">Selecciona tu nombre para cargar tus tareas...</p>';
         return;
       }
-      
       container.innerHTML = '<p class="text-sm text-blue-500 animate-pulse">Buscando tus tareas en el Excel...</p>';
 
       try {
@@ -123,14 +188,12 @@
             div.setAttribute('data-contrato', t.contrato);
             div.setAttribute('data-producto', t.producto);
             div.setAttribute('data-entregable', t.entregable);
-            
             div.innerHTML = `
               <div class="md:col-span-2">
                 <p class="text-xs font-bold text-slate-500">${t.contrato} | ${t.producto}</p>
                 <p class="text-sm font-semibold text-slate-800">${t.entregable}</p>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">Estado</label>
                 <select class="tar-estado w-full border p-2 rounded text-sm">
                   <option ${t.estado === 'Por hacer' ? 'selected' : ''}>Por hacer</option>
                   <option ${t.estado === 'En curso' ? 'selected' : ''}>En curso</option>
@@ -138,8 +201,7 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">% Avance</label>
-                <input type="number" class="tar-porcentaje w-full border p-2 rounded text-sm" min="0" max="100" value="${t.porcentaje || 0}" />
+                <input type="number" class="tar-porcentaje w-full border p-2 rounded text-sm" min="0" max="100" value="${t.porcentaje || 0}" placeholder="% Avance" />
               </div>
             `;
             container.appendChild(div);
@@ -152,16 +214,21 @@
       }
     }
 
+    function toggleMotivos() {
+      const estado = document.querySelector('input[name="estado_final"]:checked').value;
+      document.getElementById('box-motivos').classList.toggle('hidden', estado !== 'No terminado');
+    }
+
     function addImprevisto() {
       const container = document.getElementById('imprevistos-container');
       const div = document.createElement('div');
       div.className = 'imprevisto-row grid grid-cols-1 md:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border relative';
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
-        <div class="md:col-span-2"><input type="text" class="imp-tipo w-full border p-2 rounded text-sm" placeholder="¿Qué pasó? (Ej. Urgencia)" /></div>
-        <div><input type="text" class="imp-contrato w-full border p-2 rounded text-sm" placeholder="Contrato afectado" /></div>
-        <div><input type="text" class="imp-producto w-full border p-2 rounded text-sm" placeholder="Producto afectado" /></div>
-        <div><input type="number" class="imp-dias w-full border p-2 rounded text-sm" placeholder="Días (Ej. 0.5)" min="0.1" step="0.1" /></div>
+        <div class="md:col-span-2"><input type="text" class="imp-tipo w-full border p-2 rounded text-sm" placeholder="¿Qué pasó?" /></div>
+        <div><input type="text" class="imp-contrato w-full border p-2 rounded text-sm" placeholder="Contrato" /></div>
+        <div><input type="text" class="imp-producto w-full border p-2 rounded text-sm" placeholder="Producto" /></div>
+        <div><input type="number" class="imp-dias w-full border p-2 rounded text-sm" placeholder="Días" min="0.1" step="0.1" /></div>
       `;
       container.appendChild(div);
     }
@@ -172,8 +239,8 @@
       div.className = 'ausencia-row grid grid-cols-1 md:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border relative';
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-amber-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
-        <div><input type="number" class="aus-dias w-full border p-2 rounded text-sm" placeholder="Días (Ej. 1)" min="0.5" step="0.5" /></div>
-        <div class="md:col-span-2"><input type="text" class="aus-motivo w-full border p-2 rounded text-sm" placeholder="Motivo (Ej. Incapacidad)" /></div>
+        <div><input type="number" class="aus-dias w-full border p-2 rounded text-sm" placeholder="Días" min="0.5" step="0.5" /></div>
+        <div class="md:col-span-2"><input type="text" class="aus-motivo w-full border p-2 rounded text-sm" placeholder="Motivo" /></div>
       `;
       container.appendChild(div);
     }
@@ -220,7 +287,21 @@
         }
       });
 
-      const record = { nombre, ciclo, avances, imprevistos, ausencias };
+      const motivosNoTerminado = Array.from(document.querySelectorAll('.motivo-check:checked')).map(cb => cb.value).join(' | ');
+
+      const record = { 
+        nombre, ciclo, 
+        restricciones: document.getElementById('restricciones').value,
+        propuesta: document.getElementById('propuesta').value,
+        ajuste: document.getElementById('ajuste').value,
+        estado_final: document.querySelector('input[name="estado_final"]:checked').value,
+        motivos: motivosNoTerminado,
+        horas_reales: document.getElementById('horas_reales').value,
+        reprocesos: document.getElementById('reprocesos').value,
+        funciono: document.getElementById('funciono').value,
+        cambiare: document.getElementById('cambiare').value,
+        avances, imprevistos, ausencias 
+      };
 
       fetch(WEBHOOK_URL, {
         method: 'POST',
@@ -231,7 +312,7 @@
       .then(res => res.json())
       .then(data => {
         if(data.ok) {
-          alert('¡Seguimiento guardado exitosamente!');
+          alert('¡Seguimiento y cierre guardados!');
           document.getElementById('form-seguimiento').reset();
           document.getElementById('imprevistos-container').innerHTML = '';
           document.getElementById('ausencias-container').innerHTML = '';
