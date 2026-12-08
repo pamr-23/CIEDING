@@ -30,10 +30,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold mb-1">Ciclo / Sprint *</label>
-            <!-- CAMBIO: Ahora es un select condicional -->
-            <select id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
+            <select id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm bg-white mb-1">
               <option value="">Cargando...</option>
             </select>
+            <input type="number" id="ciclo-nuevo" class="w-full rounded-lg border border-dashed border-slate-300 p-2.5 text-sm bg-white" placeholder="O escribe un ciclo nuevo (Ej. 10)" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Profesional *</label>
@@ -138,6 +138,7 @@
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
     let catProfesionales = [];
     let catContratos = {};
+    let catCiclos = [];
 
     async function cargarCatalogos() {
       try {
@@ -145,7 +146,7 @@
         const data = await res.json();
         catProfesionales = data.profesionales || [];
         catContratos = data.contratos || {};
-        let catCiclos = data.ciclos || [];
+        catCiclos = data.ciclos || [];
 
         // Llenar Profesionales
         const selProf = document.getElementById('nombre');
@@ -154,7 +155,7 @@
           selProf.innerHTML += `<option value="${p.nombre}">${p.nombre}</option>`;
         });
 
-        // Llenar Ciclos (Ahora viene del Excel)
+        // Llenar Ciclos
         const selCiclo = document.getElementById('ciclo');
         selCiclo.innerHTML = '<option value="">Selecciona el ciclo...</option>';
         catCiclos.forEach(c => {
@@ -275,7 +276,10 @@
       e.preventDefault();
       
       const nombre = document.getElementById('nombre').value;
-      const ciclo = document.getElementById('ciclo').value;
+      const selectCiclo = document.getElementById('ciclo').value;
+      const manualCiclo = document.getElementById('ciclo-nuevo').value;
+      const ciclo = manualCiclo || selectCiclo; // Toma el nuevo si se escribió
+
       if(!nombre || !ciclo) return alert("Selecciona tu nombre y el ciclo");
 
       const avances = [];
