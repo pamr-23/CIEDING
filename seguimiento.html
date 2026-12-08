@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seguimiento de Ciclo - CIED</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .glass-header { background: linear-gradient(135deg, #0f2537 0%, #1f3a52 100%); }
+    .card-elevated { background-color: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-12">
+
+  <header class="glass-header text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-4">
+      <h1 class="text-xl font-extrabold tracking-tight">Seguimiento de Ciclo</h1>
+      <p class="text-xs text-slate-300">CIED Ingeniería S.A.S. · Fase de Avance e Imprevistos</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8">
+    <form id="form-seguimiento" onsubmit="enviarSeguimiento(event)" class="space-y-6">
+      
+      <!-- IDENTIFICACIÓN -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">1. Identificación</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Sprint / Ciclo *</label>
+            <input type="text" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. 10" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Profesional *</label>
+            <select id="nombre" required class="w-full rounded-lg border p-2.5 text-sm bg-white" onchange="cargarTareas()">
+              <option value="">Cargando...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAREAS (Se cargan automáticamente según el profesional) -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">2. Estado de tus Tareas</h2>
+        <div id="tareas-asignadas" class="space-y-3">
+          <p class="text-sm text-slate-500">Selecciona tu nombre para cargar tus tareas...</p>
+        </div>
+      </div>
+
+      <!-- IMPREVISTOS -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4 border-l-4 border-rose-500">
+        <div class="flex justify-between items-center border-b border-rose-200 pb-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-rose-800">3. Registro de Imprevistos</h2>
+            <p class="text-xs text-rose-600">¿Tuviste que apagar algún incendio o hacer trabajo no planificado?</p>
+          </div>
+          <button type="button" onclick="addImprevisto()" class="text-xs font-bold text-white bg-rose-600 px-3 py-1.5 rounded-lg hover:bg-rose-700 transition">+ Añadir</button>
+        </div>
+        <div id="imprevistos-container" class="space-y-3"></div>
+      </div>
+
+      <!-- AUSENCIAS -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4 border-l-4 border-amber-500">
+        <div class="flex justify-between items-center border-b border-amber-200 pb-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-amber-800">4. Ausencias</h2>
+            <p class="text-xs text-amber-600">Registra si faltaste algún día en este ciclo.</p>
+          </div>
+          <button type="button" onclick="addAusencia()" class="text-xs font-bold text-white bg-amber-600 px-3 py-1.5 rounded-lg hover:bg-amber-700 transition">+ Añadir</button>
+        </div>
+        <div id="ausencias-container" class="space-y-3"></div>
+      </div>
+
+      <div class="flex justify-end pt-4">
+        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Guardar Seguimiento</button>
+      </div>
+
+    </form>
+  </main>
+
+  <script>
+    const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
+    let catProfesionales = [];
+    let tareasDelProfesional = [];
+
+    async function cargarCatalogos() {
+      try {
+        const res = await fetch(WEBHOOK_URL);
+        const data = await res.json();
+        catProfesionales = data.profesionales || [];
+
+        const selProf = document.getElementById('nombre');
+        selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
+        catProfesionales.forEach(p => {
+          selProf.innerHTML += `<option value="${p.nombre}">${p.nombre}</option>`;
+        });
+      } catch (e) {
+        alert('Error cargando catálogos.');
+      }
+    }
+
+    // Esta función debería leer las tareas del profesional desde la hoja Entrada_Datos.
+    // Como el Apps Script actual no tiene un endpoint para eso, por ahora lo dejamos simulado.
+    // En el siguiente paso conectaremos esta función al Excel.
+    function cargarTareas() {
+      const container = document.getElementById('tareas-asignadas');
+      const nombre = document.getElementById('nombre').value;
+      if(!nombre) {
+        container.innerHTML = '<p class="text-sm text-slate-500">Selecciona tu nombre para cargar tus tareas...</p>';
+        return;
+      }
+      container.innerHTML = '<p class="text-sm text-blue-500">Cargando tareas (esta función se conectará al Excel en el siguiente paso)...</p>';
+    }
+
+    function addImprevisto() {
+      const container = document.getElementById('imprevistos-container');
+      const div = document.createElement('div');
+      div.className = 'imprevisto-row grid grid-cols-1 md:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border relative';
+      div.innerHTML = `
+        <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
+        <div class="md:col-span-2"><input type="text" class="imp-tipo w-full border p-2 rounded text-sm" placeholder="¿Qué pasó? (Ej. Urgencia otro contrato)" /></div>
+        <div><input type="text" class="imp-contrato w-full border p-2 rounded text-sm" placeholder="Contrato afectado" /></div>
+        <div><input type="number" class="imp-dias w-full border p-2 rounded text-sm" placeholder="Días gastados" min="0.1" step="0.1" /></div>
+      `;
+      container.appendChild(div);
+    }
+
+    function addAusencia() {
+      const container = document.getElementById('ausencias-container');
+      const div = document.createElement('div');
+      div.className = 'ausencia-row grid grid-cols-1 md:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border relative';
+      div.innerHTML = `
+        <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-amber-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
+        <div><input type="number" class="aus-dias w-full border p-2 rounded text-sm" placeholder="Días de ausencia" min="0.5" step="0.5" /></div>
+        <div class="md:col-span-2"><input type="text" class="aus-motivo w-full border p-2 rounded text-sm" placeholder="Motivo (Ej. Vacaciones, Incapacidad)" /></div>
+      `;
+      container.appendChild(div);
+    }
+
+    function enviarSeguimiento(e) {
+      e.preventDefault();
+      
+      const nombre = document.getElementById('nombre').value;
+      const ciclo = document.getElementById('ciclo').value;
+      if(!nombre) return alert("Selecciona tu nombre");
+
+      // Recolectar avances de tareas
+      const avances = [];
+      document.querySelectorAll('.tarea-item').forEach(row => {
+        const contrato = row.getAttribute('data-contrato');
+        const producto = row.getAttribute('data-producto');
+        const entregable = row.getAttribute('data-entregable');
+        
+        avances.push({
+          contrato: contrato,
+          producto: producto,
+          entregable: entregable,
+          estado: row.querySelector('.tar-estado').value,
+          porcentaje: row.querySelector('.tar-porcentaje').value
+        });
+      });
+
+      // Recolectar Imprevistos
+      const imprevistos = [];
+      document.querySelectorAll('.imprevisto-row').forEach(row => {
+        const tipo = row.querySelector('.imp-tipo').value;
+        if(tipo) {
+          imprevistos.push({
+            tipo: tipo,
+            contrato: row.querySelector('.imp-contrato').value,
+            dias: parseFloat(row.querySelector('.imp-dias').value)
+          });
+        }
+      });
+
+      // Recolectar Ausencias
+      const ausencias = [];
+      document.querySelectorAll('.ausencia-row').forEach(row => {
+        const dias = row.querySelector('.aus-dias').value;
+        if(dias) {
+          ausencias.push({
+            dias: parseFloat(dias),
+            motivo: row.querySelector('.aus-motivo').value
+          });
+        }
+      });
+
+      const record = { nombre, ciclo, avances, imprevistos, ausencias };
+
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ etapa: 'Seguimiento', record: record })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if(data.ok) {
+          alert('¡Seguimiento guardado en Excel!');
+          document.getElementById('form-seguimiento').reset();
+          document.getElementById('imprevistos-container').innerHTML = '';
+          document.getElementById('ausencias-container').innerHTML = '';
+        } else {
+          alert('Error: ' + data.error);
+        }
+      })
+      .catch(err => alert('Error de conexión.'));
+    }
+
+    window.onload = cargarCatalogos;
+  </script>
+</body>
+</html>
