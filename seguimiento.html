@@ -24,7 +24,7 @@
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8">
     <form id="form-seguimiento" onsubmit="enviarSeguimiento(event)" class="space-y-6">
       
-      <!-- IDENTIFICACIÓN (CAMBIADO EL ORDEN) -->
+      <!-- IDENTIFICACIÓN (Profesional -> Ciclo) -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">1. Identificación</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -93,7 +93,7 @@
         </div>
       </div>
 
-      <!-- IMPREVISTOS -->
+      <!-- IMPREVISTOS (CON CAMPOS MANUALES) -->
       <div class="card-elevated rounded-2xl p-6 space-y-4 border-l-4 border-rose-500">
         <div class="flex justify-between items-center border-b border-rose-200 pb-2">
           <div>
@@ -145,19 +145,16 @@
         catProfesionales = data.profesionales || [];
         catContratos = data.contratos || {};
 
-        // Llenar Profesionales
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
         catProfesionales.forEach(p => {
           selProf.innerHTML += `<option value="${p.nombre}">${p.nombre}</option>`;
         });
-
       } catch (e) {
         alert('Error cargando catálogos.');
       }
     }
 
-    // Nueva función: Al elegir profesional, busca sus ciclos
     async function cargarCiclos() {
       const nombre = document.getElementById('nombre').value;
       const selCiclo = document.getElementById('ciclo');
@@ -172,19 +169,17 @@
       }
 
       try {
-        // Le pedimos al Apps Script que nos traiga TODAS las tareas del profesional
         const res = await fetch(WEBHOOK_URL + '?profesional=' + encodeURIComponent(nombre));
         const data = await res.json();
         
         if(data.ok && data.tareas.length > 0) {
-          // Extraemos los ciclos únicos de las tareas
           let ciclosUnicos = new Set();
           data.tareas.forEach(t => {
             if(t.ciclo) ciclosUnicos.add(t.ciclo);
           });
 
           selCiclo.innerHTML = '<option value="">Selecciona el ciclo...</option>';
-          Array.from(ciclosUnicos).sort((a,b) => a - b).forEach(c => {
+          Array.from(ciclosUnicos).sort((a,b) => Number(a) - Number(b)).forEach(c => {
             selCiclo.innerHTML += `<option value="${c}">Ciclo ${c}</option>`;
           });
         } else {
@@ -195,7 +190,6 @@
       }
     }
 
-    // Al seleccionar un ciclo, filtra y muestra solo las tareas de ESE ciclo
     async function cargarTareas() {
       const container = document.getElementById('tareas-asignadas');
       const nombre = document.getElementById('nombre').value;
@@ -216,8 +210,7 @@
           let tareasEncontradas = 0;
           
           data.tareas.forEach(t => {
-            // Solo mostramos las tareas que pertenecen al ciclo seleccionado
-            if(t.ciclo == ciclo) {
+            if(String(t.ciclo).trim() === String(ciclo).trim()) {
               tareasEncontradas++;
               const div = document.createElement('div');
               div.className = 'tarea-item grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center';
@@ -245,7 +238,7 @@
           });
 
           if(tareasEncontradas === 0) {
-            container.innerHTML = '<p class="text-sm text-amber-500">No hay tareas para este ciclo en específico.</p>';
+            container.innerHTML = '<p class="text-sm text-amber-500">No hay tareas para este ciclo.</p>';
           }
         } else {
           container.innerHTML = '<p class="text-sm text-rose-500">No tienes tareas asignadas.</p>';
@@ -260,27 +253,38 @@
       document.getElementById('box-motivos').classList.toggle('hidden', estado !== 'No terminado');
     }
 
+    // AGREGAR IMPREVISTO CON CAMPOS MANUALES
     function addImprevisto() {
       const container = document.getElementById('imprevistos-container');
       const div = document.createElement('div');
-      div.className = 'imprevisto-row grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border relative';
+      div.className = 'imprevisto-row grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 relative space-y-2';
       
       let optionsContratos = '<option value="">Contrato...</option>';
       for (let c in catContratos) optionsContratos += `<option value="${c}">${c}</option>`;
 
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
-        <div class="md:col-span-2"><input type="text" class="imp-tipo w-full border p-2 rounded text-sm" placeholder="¿Qué pasó?" /></div>
+        
+        <div class="md:col-span-4">
+          <input type="text" class="imp-tipo w-full border p-2 rounded text-sm" placeholder="¿Qué pasó? (Ej. Urgencia otro contrato)" />
+        </div>
+        
         <div>
-          <select class="imp-contrato w-full border p-2 rounded text-sm" onchange="actualizarProductosImprevisto(this)">
+          <select class="imp-contrato w-full border p-2 rounded text-sm mb-1" onchange="actualizarProductosImprevisto(this)">
             ${optionsContratos}
           </select>
+          <input type="text" class="imp-contrato-manual w-full border border-dashed border-slate-300 p-2 rounded text-sm bg-white" placeholder="O escribe el contrato (si no está)" />
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <select class="imp-producto w-full border p-2 rounded text-sm">
+        
+        <div>
+          <select class="imp-producto w-full border p-2 rounded text-sm mb-1">
             <option value="">Producto...</option>
           </select>
-          <input type="number" class="imp-dias w-full border p-2 rounded text-sm" placeholder="Días" min="0.1" step="0.1" />
+          <input type="text" class="imp-producto-manual w-full border border-dashed border-slate-300 p-2 rounded text-sm bg-white" placeholder="O escribe el producto (si es nuevo)" />
+        </div>
+
+        <div>
+          <input type="number" class="imp-dias w-full border p-2 rounded text-sm" placeholder="Días (Ej. 0.5)" min="0.1" step="0.1" />
         </div>
       `;
       container.appendChild(div);
@@ -332,10 +336,19 @@
       document.querySelectorAll('.imprevisto-row').forEach(row => {
         const tipo = row.querySelector('.imp-tipo').value;
         if(tipo) {
+          // Capturamos si eligen del select o escriben manualmente
+          const selectContrato = row.querySelector('.imp-contrato').value;
+          const manualContrato = row.querySelector('.imp-contrato-manual').value;
+          const contrato = manualContrato || selectContrato;
+
+          const selectProducto = row.querySelector('.imp-producto').value;
+          const manualProducto = row.querySelector('.imp-producto-manual').value;
+          const producto = manualProducto || selectProducto;
+
           imprevistos.push({
             tipo: tipo,
-            contrato: row.querySelector('.imp-contrato').value,
-            producto: row.querySelector('.imp-producto').value,
+            contrato: contrato,
+            producto: producto,
             dias: parseFloat(row.querySelector('.imp-dias').value) || 0
           });
         }
