@@ -41,7 +41,7 @@
         </div>
       </div>
 
-      <!-- TAREAS (Se cargan automáticamente según el profesional) -->
+      <!-- TAREAS -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <h2 class="text-lg font-extrabold text-[#0f2537] border-b border-slate-200 pb-2">2. Estado de tus Tareas</h2>
         <div id="tareas-asignadas" class="space-y-3">
@@ -83,7 +83,6 @@
   <script>
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
     let catProfesionales = [];
-    let tareasDelProfesional = [];
 
     async function cargarCatalogos() {
       try {
@@ -101,17 +100,56 @@
       }
     }
 
-    // Esta función debería leer las tareas del profesional desde la hoja Entrada_Datos.
-    // Como el Apps Script actual no tiene un endpoint para eso, por ahora lo dejamos simulado.
-    // En el siguiente paso conectaremos esta función al Excel.
-    function cargarTareas() {
+    async function cargarTareas() {
       const container = document.getElementById('tareas-asignadas');
       const nombre = document.getElementById('nombre').value;
+      
       if(!nombre) {
         container.innerHTML = '<p class="text-sm text-slate-500">Selecciona tu nombre para cargar tus tareas...</p>';
         return;
       }
-      container.innerHTML = '<p class="text-sm text-blue-500">Cargando tareas (esta función se conectará al Excel en el siguiente paso)...</p>';
+      
+      container.innerHTML = '<p class="text-sm text-blue-500 animate-pulse">Buscando tus tareas en el Excel...</p>';
+
+      try {
+        const res = await fetch(WEBHOOK_URL + '?profesional=' + encodeURIComponent(nombre));
+        const data = await res.json();
+        
+        if(data.ok && data.tareas.length > 0) {
+          container.innerHTML = '';
+          data.tareas.forEach(t => {
+            const div = document.createElement('div');
+            div.className = 'tarea-item grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 items-center';
+            div.setAttribute('data-contrato', t.contrato);
+            div.setAttribute('data-producto', t.producto);
+            div.setAttribute('data-entregable', t.entregable);
+            
+            div.innerHTML = `
+              <div class="md:col-span-2">
+                <p class="text-xs font-bold text-slate-500">${t.contrato} | ${t.producto}</p>
+                <p class="text-sm font-semibold text-slate-800">${t.entregable}</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">Estado</label>
+                <select class="tar-estado w-full border p-2 rounded text-sm">
+                  <option ${t.estado === 'Por hacer' ? 'selected' : ''}>Por hacer</option>
+                  <option ${t.estado === 'En curso' ? 'selected' : ''}>En curso</option>
+                  <option ${t.estado === 'Hecha' ? 'selected' : ''}>Hecha</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">% Avance</label>
+                <input type="number" class="tar-porcentaje w-full border p-2 rounded text-sm" min="0" max="100" value="${t.porcentaje || 0}" />
+              </div>
+            `;
+            container.appendChild(div);
+          });
+        } else {
+          container.innerHTML = '<p class="text-sm text-rose-500">No tienes tareas asignadas o no has guardado tu planeación.</p>';
+        }
+      } catch (e) {
+        container.innerHTML = '<p class="text-sm text-rose-500">Error al conectar con el servidor.</p>';
+      }
     }
 
     function addImprevisto() {
@@ -120,9 +158,10 @@
       div.className = 'imprevisto-row grid grid-cols-1 md:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border relative';
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
-        <div class="md:col-span-2"><input type="text" class="imp-tipo w-full border p-2 rounded text-sm" placeholder="¿Qué pasó? (Ej. Urgencia otro contrato)" /></div>
+        <div class="md:col-span-2"><input type="text" class="imp-tipo w-full border p-2 rounded text-sm" placeholder="¿Qué pasó? (Ej. Urgencia)" /></div>
         <div><input type="text" class="imp-contrato w-full border p-2 rounded text-sm" placeholder="Contrato afectado" /></div>
-        <div><input type="number" class="imp-dias w-full border p-2 rounded text-sm" placeholder="Días gastados" min="0.1" step="0.1" /></div>
+        <div><input type="text" class="imp-producto w-full border p-2 rounded text-sm" placeholder="Producto afectado" /></div>
+        <div><input type="number" class="imp-dias w-full border p-2 rounded text-sm" placeholder="Días (Ej. 0.5)" min="0.1" step="0.1" /></div>
       `;
       container.appendChild(div);
     }
@@ -133,8 +172,8 @@
       div.className = 'ausencia-row grid grid-cols-1 md:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border relative';
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove()" class="absolute -top-2 -right-2 bg-amber-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
-        <div><input type="number" class="aus-dias w-full border p-2 rounded text-sm" placeholder="Días de ausencia" min="0.5" step="0.5" /></div>
-        <div class="md:col-span-2"><input type="text" class="aus-motivo w-full border p-2 rounded text-sm" placeholder="Motivo (Ej. Vacaciones, Incapacidad)" /></div>
+        <div><input type="number" class="aus-dias w-full border p-2 rounded text-sm" placeholder="Días (Ej. 1)" min="0.5" step="0.5" /></div>
+        <div class="md:col-span-2"><input type="text" class="aus-motivo w-full border p-2 rounded text-sm" placeholder="Motivo (Ej. Incapacidad)" /></div>
       `;
       container.appendChild(div);
     }
@@ -146,23 +185,17 @@
       const ciclo = document.getElementById('ciclo').value;
       if(!nombre) return alert("Selecciona tu nombre");
 
-      // Recolectar avances de tareas
       const avances = [];
       document.querySelectorAll('.tarea-item').forEach(row => {
-        const contrato = row.getAttribute('data-contrato');
-        const producto = row.getAttribute('data-producto');
-        const entregable = row.getAttribute('data-entregable');
-        
         avances.push({
-          contrato: contrato,
-          producto: producto,
-          entregable: entregable,
+          contrato: row.getAttribute('data-contrato'),
+          producto: row.getAttribute('data-producto'),
+          entregable: row.getAttribute('data-entregable'),
           estado: row.querySelector('.tar-estado').value,
           porcentaje: row.querySelector('.tar-porcentaje').value
         });
       });
 
-      // Recolectar Imprevistos
       const imprevistos = [];
       document.querySelectorAll('.imprevisto-row').forEach(row => {
         const tipo = row.querySelector('.imp-tipo').value;
@@ -170,12 +203,12 @@
           imprevistos.push({
             tipo: tipo,
             contrato: row.querySelector('.imp-contrato').value,
+            producto: row.querySelector('.imp-producto').value,
             dias: parseFloat(row.querySelector('.imp-dias').value)
           });
         }
       });
 
-      // Recolectar Ausencias
       const ausencias = [];
       document.querySelectorAll('.ausencia-row').forEach(row => {
         const dias = row.querySelector('.aus-dias').value;
@@ -198,10 +231,11 @@
       .then(res => res.json())
       .then(data => {
         if(data.ok) {
-          alert('¡Seguimiento guardado en Excel!');
+          alert('¡Seguimiento guardado exitosamente!');
           document.getElementById('form-seguimiento').reset();
           document.getElementById('imprevistos-container').innerHTML = '';
           document.getElementById('ausencias-container').innerHTML = '';
+          document.getElementById('tareas-asignadas').innerHTML = '<p class="text-sm text-slate-500">Selecciona tu nombre para cargar tus tareas...</p>';
         } else {
           alert('Error: ' + data.error);
         }
