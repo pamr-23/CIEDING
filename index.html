@@ -139,7 +139,7 @@
                   <th class="px-2 py-2 text-left">Insumo que necesito</th>
                   <th class="px-2 py-2 text-left">¿Quién lo entrega?</th>
                   <th class="px-2 py-2 text-left w-32">Fecha</th>
-                  <th class="px-2 py-2 text-center w-16">Lo tengo</th>
+                  <th class="px-2 py-2 text-center w-24">Lo tengo</th>
                   <th class="px-2 py-2 text-center w-8"></th>
                 </tr>
               </thead>
@@ -159,7 +159,6 @@
           <button type="button" onclick="addTarea()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Tarea</button>
         </div>
         
-        <!-- TABLA DE TAREAS CON ESTRUCTURA FIEL AL PAPEL -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="min-w-full divide-y divide-slate-200 text-xs">
             <thead class="bg-[#0f2537] text-white">
@@ -171,7 +170,6 @@
                 <th class="px-2 py-2 text-center w-20">Horas est.</th>
                 <th class="px-2 py-2 text-center w-32">Fecha meta</th>
                 <th class="px-2 py-2 text-left">Depende de / restricción</th>
-                <th class="px-2 py-2 text-center w-16">Hecha</th>
                 <th class="px-2 py-2 text-center w-8"></th>
               </tr>
             </thead>
@@ -257,14 +255,12 @@
             <label class="block text-xs font-bold mb-1">Componente *</label>
             <input type="text" class="proy-componente w-full rounded border p-2 text-sm" required placeholder="Escribe el componente" list="lista-componentes" />
             <datalist id="lista-componentes">
-              <!-- Aquí podrías cargar los componentes si los tienes en el Excel -->
               <option value="Diagnóstico de alcantarillado">
               <option value="Planteamiento y selección de alternativas">
             </datalist>
           </div>
         </div>
 
-        <!-- Tabla de Entregables de este proyecto -->
         <div class="overflow-x-auto border border-slate-200 rounded-lg bg-white">
           <table class="min-w-full text-xs">
             <thead class="bg-sky-100 text-sky-800">
@@ -276,9 +272,7 @@
                 <th class="px-2 py-2 text-center w-8"></th>
               </tr>
             </thead>
-            <tbody class="entregables-body divide-y divide-slate-100">
-              <!-- Las filas de entregables se generan aquí -->
-            </tbody>
+            <tbody class="entregables-body divide-y divide-slate-100"></tbody>
           </table>
         </div>
         <button type="button" onclick="addEntregable(this)" class="mt-2 text-xs font-bold text-sky-700 hover:underline">+ Agregar otro entregable</button>
@@ -326,6 +320,7 @@
       validarCapacidad();
     }
 
+    // INSUMOS CON SELECTOR SÍ/NO
     function addInsumo() {
       const container = document.getElementById('insumos-container');
       const tr = document.createElement('tr');
@@ -335,13 +330,18 @@
         <td class="p-1"><input type="text" class="ins-nombre w-full border rounded p-1.5 text-xs" placeholder="Insumo" required /></td>
         <td class="p-1"><input type="text" class="ins-quien w-full border rounded p-1.5 text-xs" placeholder="Área" required /></td>
         <td class="p-1"><input type="date" class="ins-fecha w-full border rounded p-1.5 text-xs" required /></td>
-        <td class="p-1 text-center"><input type="checkbox" class="ins-tengo w-4 h-4 text-sky-600 rounded" /></td>
+        <td class="p-1 text-center">
+          <select class="ins-tengo w-full border rounded p-1.5 text-xs">
+            <option value="Sí">Sí</option>
+            <option value="No">No</option>
+          </select>
+        </td>
         <td class="p-1 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 font-bold">✕</button></td>
       `;
       container.appendChild(tr);
     }
 
-    // --- SECCIÓN 5: TAREAS (ESTRUCTURA DE TABLA) ---
+    // --- SECCIÓN 5: TAREAS (SIN COLUMNA HECHA) ---
     function addTarea() {
       contadorTareas++;
       const container = document.getElementById('tareas-container');
@@ -356,7 +356,6 @@
         <td class="p-1"><input type="number" class="tar-horas w-full border rounded p-1.5 text-xs text-center" min="0.5" step="0.5" value="1" required oninput="validarCapacidad()" /></td>
         <td class="p-1"><input type="date" class="tar-fecha w-full border rounded p-1.5 text-xs" required /></td>
         <td class="p-1"><input type="text" class="tar-depende w-full border rounded p-1.5 text-xs" placeholder="Depende de / restricción" /></td>
-        <td class="p-1 text-center"><input type="checkbox" class="tar-hecha w-4 h-4 text-sky-600 rounded" /></td>
         <td class="p-1 text-center"><button type="button" onclick="this.closest('tr').remove(); validarCapacidad();" class="text-rose-500 font-bold">✕</button></td>
       `;
       container.appendChild(tr);
@@ -415,7 +414,7 @@
             nombre: nom,
             quien: row.querySelector('.ins-quien').value,
             fecha: row.querySelector('.ins-fecha').value,
-            tengo: row.querySelector('.ins-tengo').checked ? 'Sí' : 'No'
+            tengo: row.querySelector('.ins-tengo').value // Captura Sí o No
           });
         }
       });
@@ -430,8 +429,7 @@
             resultado: row.querySelector('.tar-resultado').value,
             puntos: parseFloat(row.querySelector('.tar-horas').value),
             fecha: row.querySelector('.tar-fecha').value,
-            depende: row.querySelector('.tar-depende').value,
-            hecha: row.querySelector('.tar-hecha').checked ? 'Sí' : 'No'
+            depende: row.querySelector('.tar-depende').value
           });
         }
       });
