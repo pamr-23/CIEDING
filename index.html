@@ -86,15 +86,15 @@
         <p class="text-xs text-slate-500 mb-2">Antes de reportar un entregable como terminado, verifica:</p>
         <div class="space-y-3">
           <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
-            <input type="checkbox" class="w-4 h-4 text-sky-600 rounded check-control" value="Lo verifiqué yo (cálculos, norma, coherencia)" />
+            <input type="checkbox" class="w-4 h-4 text-sky-600 rounded check-control" value="Lo verifiqué yo" />
             <span class="text-sm text-slate-700">Lo verifiqué yo (cálculos, norma, coherencia)</span>
           </label>
           <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
-            <input type="checkbox" class="w-4 h-4 text-sky-600 rounded check-control" value="Archivos y soportes en la carpeta del proyecto" />
+            <input type="checkbox" class="w-4 h-4 text-sky-600 rounded check-control" value="Archivos en carpeta" />
             <span class="text-sm text-slate-700">Archivos y soportes en la carpeta del proyecto</span>
           </label>
           <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
-            <input type="checkbox" class="w-4 h-4 text-sky-600 rounded check-control" value="Revisado por el Coordinador de Especialidad" />
+            <input type="checkbox" class="w-4 h-4 text-sky-600 rounded check-control" value="Revisado por Coordinador" />
             <span class="text-sm text-slate-700">Revisado por el Coordinador de Especialidad</span>
           </label>
         </div>
@@ -159,7 +159,25 @@
           <button type="button" onclick="addTarea()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Tarea</button>
         </div>
         
-        <div id="tareas-container" class="space-y-3"></div>
+        <!-- TABLA DE TAREAS CON ESTRUCTURA FIEL AL PAPEL -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="min-w-full divide-y divide-slate-200 text-xs">
+            <thead class="bg-[#0f2537] text-white">
+              <tr>
+                <th class="px-2 py-2 text-center w-10">N°</th>
+                <th class="px-2 py-2 text-center w-16">Proy.</th>
+                <th class="px-2 py-2 text-left">Tarea (verbo + qué) *</th>
+                <th class="px-2 py-2 text-left">Resultado verificable</th>
+                <th class="px-2 py-2 text-center w-20">Horas est.</th>
+                <th class="px-2 py-2 text-center w-32">Fecha meta</th>
+                <th class="px-2 py-2 text-left">Depende de / restricción</th>
+                <th class="px-2 py-2 text-center w-16">Hecha</th>
+                <th class="px-2 py-2 text-center w-8"></th>
+              </tr>
+            </thead>
+            <tbody id="tareas-container" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
 
         <div class="flex flex-col sm:flex-row justify-end items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 mt-4">
           <div class="text-sm">
@@ -187,6 +205,8 @@
   <script>
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
     let catContratos = {};
+    let contadorProyectos = 0;
+    let contadorTareas = 0;
 
     async function cargarCatalogos() {
       try {
@@ -194,9 +214,9 @@
         const data = await res.json();
         catContratos = data.contratos || {};
 
-        addProyecto(); // Primer proyecto por defecto
-        addInsumo();   // Primer insumo por defecto
-        addTarea();    // Primera tarea por defecto
+        addProyecto(); 
+        addInsumo();   
+        addTarea();    
         calcularCapacidad();
       } catch (e) {
         alert('Error cargando catálogos.');
@@ -204,7 +224,6 @@
     }
 
     // --- SECCIÓN 2: PROYECTOS Y ENTREGABLES DINÁMICOS ---
-    let contadorProyectos = 0;
     function addProyecto() {
       contadorProyectos++;
       const container = document.getElementById('proyectos-container');
@@ -221,7 +240,7 @@
           <span class="bg-sky-600 text-white text-xs font-bold px-2 py-1 rounded">PROYECTO ${contadorProyectos}</span>
         </div>
         
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
           <div>
             <label class="block text-xs font-bold mb-1">Contrato / Proyecto *</label>
             <select class="proy-contrato w-full rounded border p-2 text-sm" required>
@@ -233,6 +252,15 @@
             <select class="proy-producto w-full rounded border p-2 text-sm" required>
               <option value="">Selecciona contrato primero...</option>
             </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Componente *</label>
+            <input type="text" class="proy-componente w-full rounded border p-2 text-sm" required placeholder="Escribe el componente" list="lista-componentes" />
+            <datalist id="lista-componentes">
+              <!-- Aquí podrías cargar los componentes si los tienes en el Excel -->
+              <option value="Diagnóstico de alcantarillado">
+              <option value="Planteamiento y selección de alternativas">
+            </datalist>
           </div>
         </div>
 
@@ -313,30 +341,25 @@
       container.appendChild(tr);
     }
 
-    // --- SECCIÓN 5: TAREAS ---
+    // --- SECCIÓN 5: TAREAS (ESTRUCTURA DE TABLA) ---
     function addTarea() {
+      contadorTareas++;
       const container = document.getElementById('tareas-container');
-      const div = document.createElement('div');
-      div.className = 'tarea-row grid grid-cols-1 md:grid-cols-6 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 relative items-center';
-      div.innerHTML = `
-        <button type="button" onclick="this.parentElement.remove(); validarCapacidad();" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
-        <div class="md:col-span-2">
-          <input type="text" class="tar-desc w-full border p-2 rounded text-sm" placeholder="Tarea (verbo + qué)" required />
-        </div>
-        <div>
-          <input type="number" class="tar-proyecto w-full border p-2 rounded text-sm text-center" placeholder="Proy (1,2,3)" min="1" required />
-        </div>
-        <div>
-          <input type="text" class="tar-resultado w-full border p-2 rounded text-sm" placeholder="Resultado verificable" required />
-        </div>
-        <div>
-          <input type="number" class="tar-horas w-full border p-2 rounded text-sm text-center" min="0.5" step="0.5" value="1" required oninput="validarCapacidad()" />
-        </div>
-        <div>
-          <input type="date" class="tar-fecha w-full border rounded p-2 text-sm" required />
-        </div>
+      const tr = document.createElement('tr');
+      tr.className = 'tarea-row';
+      
+      tr.innerHTML = `
+        <td class="p-1 text-center font-bold text-slate-500 tarea-num">${contadorTareas}</td>
+        <td class="p-1"><input type="number" class="tar-proyecto w-full border rounded p-1.5 text-xs text-center" placeholder="1" min="1" required /></td>
+        <td class="p-1"><input type="text" class="tar-desc w-full border rounded p-1.5 text-xs" placeholder="Tarea (verbo + qué)" required /></td>
+        <td class="p-1"><input type="text" class="tar-resultado w-full border rounded p-1.5 text-xs" placeholder="Resultado verificable" required /></td>
+        <td class="p-1"><input type="number" class="tar-horas w-full border rounded p-1.5 text-xs text-center" min="0.5" step="0.5" value="1" required oninput="validarCapacidad()" /></td>
+        <td class="p-1"><input type="date" class="tar-fecha w-full border rounded p-1.5 text-xs" required /></td>
+        <td class="p-1"><input type="text" class="tar-depende w-full border rounded p-1.5 text-xs" placeholder="Depende de / restricción" /></td>
+        <td class="p-1 text-center"><input type="checkbox" class="tar-hecha w-4 h-4 text-sky-600 rounded" /></td>
+        <td class="p-1 text-center"><button type="button" onclick="this.closest('tr').remove(); validarCapacidad();" class="text-rose-500 font-bold">✕</button></td>
       `;
-      container.appendChild(div);
+      container.appendChild(tr);
     }
 
     function validarCapacidad() {
@@ -378,6 +401,7 @@
         proyectos.push({
           contrato: blk.querySelector('.proy-contrato').value,
           producto: blk.querySelector('.proy-producto').value,
+          componente: blk.querySelector('.proy-componente').value,
           entregables: entregables
         });
       });
@@ -405,12 +429,13 @@
             proyecto: row.querySelector('.tar-proyecto').value,
             resultado: row.querySelector('.tar-resultado').value,
             puntos: parseFloat(row.querySelector('.tar-horas').value),
-            fecha: row.querySelector('.tar-fecha').value
+            fecha: row.querySelector('.tar-fecha').value,
+            depende: row.querySelector('.tar-depende').value,
+            hecha: row.querySelector('.tar-hecha').checked ? 'Sí' : 'No'
           });
         }
       });
 
-      // Validaciones de Control de Terminado
       const controles = Array.from(document.querySelectorAll('.check-control:checked')).map(cb => cb.value);
 
       if(proyectos.length === 0) return alert("Debes agregar al menos un proyecto.");
@@ -450,6 +475,7 @@
           document.getElementById('tareas-container').innerHTML = '';
           document.getElementById('insumos-container').innerHTML = '';
           contadorProyectos = 0;
+          contadorTareas = 0;
           cargarCatalogos();
         } else {
           alert('Error: ' + data.error);
