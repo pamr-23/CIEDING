@@ -17,7 +17,7 @@
   <header class="glass-header text-white shadow-lg sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-4">
       <h1 class="text-xl font-extrabold tracking-tight">Ficha Personal de Planificación (CC-F01)</h1>
-      <p class="text-xs text-slate-300">CIED Ingeniería S.A.S. · Fase 1: Planeación</p>
+      <p class="text-xs text-slate-300">CIED Ingeniería S.A.S. · Fase de Planeación</p>
     </div>
   </header>
 
@@ -71,19 +71,43 @@
             <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">2</span>
             <h2 class="text-lg font-extrabold text-[#0f2537]">¿Para qué estoy trabajando?</h2>
           </div>
-          <button type="button" onclick="addProyecto()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Proyecto (Máx 3)</button>
+          <button type="button" onclick="addProyecto()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Proyecto</button>
         </div>
+        
         <div id="proyectos-container" class="space-y-6"></div>
       </div>
 
-      <!-- SECCIÓN 3 Y 4: CAPACIDAD E INSUMOS -->
+      <!-- SECCIÓN 3: CONTROL DE TERMINADO -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
-          <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">3 y 4</span>
-          <h2 class="text-lg font-extrabold text-[#0f2537]">¿Con qué cuento? (Capacidad e Insumos)</h2>
+          <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">3</span>
+          <h2 class="text-lg font-extrabold text-[#0f2537]">Control de Terminado</h2>
+        </div>
+        <p class="text-xs text-slate-500 mb-2">Antes de reportar un entregable como terminado, verifica:</p>
+        <div class="space-y-3">
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 text-sky-600 rounded check-control" value="Lo verifiqué yo (cálculos, norma, coherencia)" />
+            <span class="text-sm text-slate-700">Lo verifiqué yo (cálculos, norma, coherencia)</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 text-sky-600 rounded check-control" value="Archivos y soportes en la carpeta del proyecto" />
+            <span class="text-sm text-slate-700">Archivos y soportes en la carpeta del proyecto</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+            <input type="checkbox" class="w-4 h-4 text-sky-600 rounded check-control" value="Revisado por el Coordinador de Especialidad" />
+            <span class="text-sm text-slate-700">Revisado por el Coordinador de Especialidad</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- SECCIÓN 4: CAPACIDAD E INSUMOS -->
+      <div class="card-elevated rounded-2xl p-6 space-y-4">
+        <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
+          <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">4</span>
+          <h2 class="text-lg font-extrabold text-[#0f2537]">¿Con qué cuento? (Insumos)</h2>
         </div>
         
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
           <div>
             <label class="block text-xs font-bold mb-1">Días Hábiles del Ciclo</label>
             <input type="number" id="dias_habiles" required value="10" class="w-full rounded-lg border p-2 text-sm" oninput="calcularCapacidad()" />
@@ -104,17 +128,19 @@
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <label class="block text-xs font-bold text-[#0f2537]">Insumos requeridos</label>
+            <label class="block text-xs font-bold text-[#0f2537]">Lista de Insumos</label>
             <button type="button" onclick="addInsumo()" class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-1 rounded hover:bg-sky-100 transition">+ Añadir Insumo</button>
           </div>
           <div class="overflow-x-auto border border-slate-200 rounded-lg bg-white">
             <table class="min-w-full text-xs">
               <thead class="bg-slate-100 text-slate-700">
                 <tr>
-                  <th class="px-2 py-2 text-left">Insumo</th>
+                  <th class="px-2 py-2 text-left w-16">Proy.</th>
+                  <th class="px-2 py-2 text-left">Insumo que necesito</th>
                   <th class="px-2 py-2 text-left">¿Quién lo entrega?</th>
-                  <th class="px-2 py-2 text-left">Fecha</th>
-                  <th class="px-2 py-2 text-center">¿Lo tengo?</th>
+                  <th class="px-2 py-2 text-left w-32">Fecha</th>
+                  <th class="px-2 py-2 text-center w-16">Lo tengo</th>
+                  <th class="px-2 py-2 text-center w-8"></th>
                 </tr>
               </thead>
               <tbody id="insumos-container" class="divide-y divide-slate-100"></tbody>
@@ -123,7 +149,7 @@
         </div>
       </div>
 
-      <!-- SECCIÓN 5: TAREAS Y COMPROMISO -->
+      <!-- SECCIÓN 5: TAREAS -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
           <div class="flex items-center gap-3">
@@ -148,25 +174,11 @@
             ⚠️ ALERTA: Renegocia con el Gestor (A > B)
           </div>
         </div>
-
-        <div class="mt-6 border-t border-slate-200 pt-4 space-y-4">
-          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
-            <input type="checkbox" id="compromiso" required class="mt-1 w-4 h-4 text-sky-600 rounded" />
-            <span class="text-sm text-slate-700">
-              <strong>Compromiso del ciclo:</strong> Conozco para qué sirven mis entregables, planeé mis tareas dentro de mi capacidad y me comprometo a terminarlos en este ciclo.
-            </span>
-          </label>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div><label class="block text-xs font-bold mb-1">Firma del Profesional *</label><input type="text" id="firma_prof" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Gestor de Proyectos *</label><input type="text" id="firma_gestor" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">Coordinador de Especialidad *</label><input type="text" id="firma_coord" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
-          </div>
-        </div>
       </div>
 
+      <!-- BOTÓN GUARDAR -->
       <div class="flex justify-end pt-4">
-        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Guardar Planeación (Fase 1)</button>
+        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Guardar Planeación</button>
       </div>
 
     </form>
@@ -175,7 +187,6 @@
   <script>
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
     let catContratos = {};
-    let contadorProyectos = 0;
 
     async function cargarCatalogos() {
       try {
@@ -183,32 +194,34 @@
         const data = await res.json();
         catContratos = data.contratos || {};
 
-        addProyecto(); 
-        addInsumo(); 
-        addTarea();  
+        addProyecto(); // Primer proyecto por defecto
+        addInsumo();   // Primer insumo por defecto
+        addTarea();    // Primera tarea por defecto
         calcularCapacidad();
       } catch (e) {
-        alert('Error cargando catálogos. Revisa la URL.');
+        alert('Error cargando catálogos.');
       }
     }
 
-    // --- BLOQUES DE PROYECTO (Máx 3) ---
+    // --- SECCIÓN 2: PROYECTOS Y ENTREGABLES DINÁMICOS ---
+    let contadorProyectos = 0;
     function addProyecto() {
-      if(contadorProyectos >= 3) return alert("La ficha permite máximo 3 proyectos.");
-      
       contadorProyectos++;
       const container = document.getElementById('proyectos-container');
       const div = document.createElement('div');
-      div.className = 'proyecto-card border border-slate-300 rounded-xl p-4 bg-slate-50 relative space-y-3';
+      div.className = 'proyecto-card border border-slate-300 rounded-xl p-4 bg-slate-50 relative space-y-4';
+      div.setAttribute('data-proyecto', contadorProyectos);
       
       let optionsContratos = '<option value="">Selecciona contrato...</option>';
       for (let c in catContratos) optionsContratos += `<option value="${c}">${c}</option>`;
 
       div.innerHTML = `
-        <button type="button" onclick="this.closest('.proyecto-card').remove(); contadorProyectos--;" class="absolute top-2 right-2 text-rose-500 font-bold">✕</button>
-        <h3 class="text-sm font-bold text-[#0f2537]">Proyecto ${contadorProyectos}</h3>
+        <button type="button" onclick="this.closest('.proyecto-card').remove();" class="absolute top-2 right-2 text-rose-500 font-bold">✕</button>
+        <div class="flex items-center gap-3 mb-2">
+          <span class="bg-sky-600 text-white text-xs font-bold px-2 py-1 rounded">PROYECTO ${contadorProyectos}</span>
+        </div>
         
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
           <div>
             <label class="block text-xs font-bold mb-1">Contrato / Proyecto *</label>
             <select class="proy-contrato w-full rounded border p-2 text-sm" required>
@@ -222,9 +235,27 @@
             </select>
           </div>
         </div>
+
+        <!-- Tabla de Entregables de este proyecto -->
+        <div class="overflow-x-auto border border-slate-200 rounded-lg bg-white">
+          <table class="min-w-full text-xs">
+            <thead class="bg-sky-100 text-sky-800">
+              <tr>
+                <th class="px-2 py-2 text-left">Mis entregables en este ciclo</th>
+                <th class="px-2 py-2 text-left">Sirve para / ¿Quién lo usa?</th>
+                <th class="px-2 py-2 text-left">¿Cuándo está terminado?</th>
+                <th class="px-2 py-2 text-left w-32">Fecha meta</th>
+                <th class="px-2 py-2 text-center w-8"></th>
+              </tr>
+            </thead>
+            <tbody class="entregables-body divide-y divide-slate-100">
+              <!-- Las filas de entregables se generan aquí -->
+            </tbody>
+          </table>
+        </div>
+        <button type="button" onclick="addEntregable(this)" class="mt-2 text-xs font-bold text-sky-700 hover:underline">+ Agregar otro entregable</button>
       `;
       
-      // Llenar productos cuando cambie el contrato
       const selContrato = div.querySelector('.proy-contrato');
       selContrato.addEventListener('change', function() {
         const selProd = div.querySelector('.proy-producto');
@@ -237,9 +268,24 @@
       });
       
       container.appendChild(div);
+      addEntregable(div.querySelector('button[onclick^="addEntregable"]'));
     }
 
-    // --- CAPACIDAD ---
+    function addEntregable(btn) {
+      const tbody = btn.closest('.proyecto-card').querySelector('.entregables-body');
+      const tr = document.createElement('tr');
+      tr.className = 'entregable-row';
+      tr.innerHTML = `
+        <td class="p-1"><input type="text" class="ent-nombre w-full border rounded p-1.5 text-xs" placeholder="Ej. Modelo de red" required /></td>
+        <td class="p-1"><input type="text" class="ent-sirve w-full border rounded p-1.5 text-xs" placeholder="Ej. Planteamiento de alternativas" required /></td>
+        <td class="p-1"><input type="text" class="ent-criterio w-full border rounded p-1.5 text-xs" placeholder="Ej. Aprobado por coordinador" required /></td>
+        <td class="p-1"><input type="date" class="ent-fecha w-full border rounded p-1.5 text-xs" required /></td>
+        <td class="p-1 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 font-bold">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    // --- SECCIÓN 4: CAPACIDAD E INSUMOS ---
     function calcularCapacidad() {
       const habiles = parseFloat(document.getElementById('dias_habiles').value) || 0;
       const noDisp = parseFloat(document.getElementById('dias_no_disp').value) || 0;
@@ -257,16 +303,17 @@
       const tr = document.createElement('tr');
       tr.className = 'insumo-row';
       tr.innerHTML = `
-        <td class="p-1"><input type="text" class="ins-nombre w-full border rounded p-1.5" placeholder="Insumo" required /></td>
-        <td class="p-1"><input type="text" class="ins-quien w-full border rounded p-1.5" placeholder="Área" required /></td>
-        <td class="p-1"><input type="date" class="ins-fecha w-full border rounded p-1.5" required /></td>
+        <td class="p-1"><input type="number" class="ins-proy w-full border rounded p-1.5 text-xs text-center" placeholder="1" required /></td>
+        <td class="p-1"><input type="text" class="ins-nombre w-full border rounded p-1.5 text-xs" placeholder="Insumo" required /></td>
+        <td class="p-1"><input type="text" class="ins-quien w-full border rounded p-1.5 text-xs" placeholder="Área" required /></td>
+        <td class="p-1"><input type="date" class="ins-fecha w-full border rounded p-1.5 text-xs" required /></td>
         <td class="p-1 text-center"><input type="checkbox" class="ins-tengo w-4 h-4 text-sky-600 rounded" /></td>
         <td class="p-1 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 font-bold">✕</button></td>
       `;
       container.appendChild(tr);
     }
 
-    // --- TAREAS ---
+    // --- SECCIÓN 5: TAREAS ---
     function addTarea() {
       const container = document.getElementById('tareas-container');
       const div = document.createElement('div');
@@ -274,14 +321,10 @@
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove(); validarCapacidad();" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 text-xs font-bold">X</button>
         <div class="md:col-span-2">
-          <input type="text" class="tar-desc w-full border p-2 rounded text-sm" placeholder="Verbo + Resultado (Ej. Calcular caudales)" required />
+          <input type="text" class="tar-desc w-full border p-2 rounded text-sm" placeholder="Tarea (verbo + qué)" required />
         </div>
         <div>
-          <select class="tar-proyecto w-full border p-2 rounded text-sm" required>
-            <option value="1">Proyecto 1</option>
-            <option value="2">Proyecto 2</option>
-            <option value="3">Proyecto 3</option>
-          </select>
+          <input type="number" class="tar-proyecto w-full border p-2 rounded text-sm text-center" placeholder="Proy (1,2,3)" min="1" required />
         </div>
         <div>
           <input type="text" class="tar-resultado w-full border p-2 rounded text-sm" placeholder="Resultado verificable" required />
@@ -319,9 +362,23 @@
       
       const proyectos = [];
       document.querySelectorAll('.proyecto-card').forEach(blk => {
+        const entregables = [];
+        blk.querySelectorAll('.entregable-row').forEach(row => {
+          const nom = row.querySelector('.ent-nombre').value;
+          if(nom) {
+            entregables.push({
+              nombre: nom,
+              sirve: row.querySelector('.ent-sirve').value,
+              criterio: row.querySelector('.ent-criterio').value,
+              fecha: row.querySelector('.ent-fecha').value
+            });
+          }
+        });
+
         proyectos.push({
           contrato: blk.querySelector('.proy-contrato').value,
-          producto: blk.querySelector('.proy-producto').value
+          producto: blk.querySelector('.proy-producto').value,
+          entregables: entregables
         });
       });
 
@@ -330,6 +387,7 @@
         const nom = row.querySelector('.ins-nombre').value;
         if(nom) {
           insumos.push({
+            proyecto: row.querySelector('.ins-proy').value,
             nombre: nom,
             quien: row.querySelector('.ins-quien').value,
             fecha: row.querySelector('.ins-fecha').value,
@@ -352,9 +410,11 @@
         }
       });
 
+      // Validaciones de Control de Terminado
+      const controles = Array.from(document.querySelectorAll('.check-control:checked')).map(cb => cb.value);
+
       if(proyectos.length === 0) return alert("Debes agregar al menos un proyecto.");
       if(tareas.length === 0) return alert("Debes agregar al menos una tarea.");
-      if(!document.getElementById('compromiso').checked) return alert("Debes aceptar el compromiso.");
 
       const record = {
         nombre: document.getElementById('nombre').value,
@@ -367,14 +427,12 @@
         especialidad_apoyo: document.getElementById('especialidad_apoyo').value,
         rol: document.getElementById('rol').value,
         proyectos: proyectos,
+        controles: controles,
         dias_habiles: document.getElementById('dias_habiles').value,
         dias_no_disp: document.getElementById('dias_no_disp').value,
         capacidad_total: document.getElementById('horas_disp').value,
         insumos: insumos,
-        tareas: tareas,
-        firma_prof: document.getElementById('firma_prof').value,
-        firma_gestor: document.getElementById('firma_gestor').value,
-        firma_coord: document.getElementById('firma_coord').value
+        tareas: tareas
       };
 
       fetch(WEBHOOK_URL, {
@@ -386,7 +444,7 @@
       .then(res => res.json())
       .then(data => {
         if(data.ok) {
-          alert('¡Planeación guardada en el Excel!');
+          alert('¡Planeación guardada exitosamente!');
           document.getElementById('form-planeacion').reset();
           document.getElementById('proyectos-container').innerHTML = '';
           document.getElementById('tareas-container').innerHTML = '';
