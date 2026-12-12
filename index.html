@@ -5,24 +5,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Planeación de Ciclo - CIED</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    .glass-header { background: linear-gradient(135deg, #0f2537 0%, #1f3a52 100%); }
-    .card-elevated { background-color: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+    :root{--tinta:#24363f;--gris:#a0a5a8;--linea:#dce2e3;--fondo:#f2f4f4;--agua:#1f6873;--suave:#eaf2f2}
+    html body{font-family:'Figtree',sans-serif;background:var(--fondo);color:var(--tinta)}
+    .marca{background:#fff;border-bottom:1px solid var(--linea)}
+    .marca>div{max-width:64rem;margin:auto;padding:20px 16px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+    .marca h1{font-size:1.5rem;font-weight:500;line-height:1.25}
+    .marca p{font-size:.875rem;color:#5d6b72}
+    html body .card-elevated{border:1px solid var(--linea);border-radius:14px;box-shadow:none;padding:28px;position:relative}
+    html body .card-elevated h2{font-size:1.2rem;font-weight:600;color:var(--tinta)}
+    html body .card-elevated span.w-6{width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--gris);color:var(--tinta);font-size:.85rem}
+    @media(min-width:1150px){
+      .card-elevated span.w-6{position:absolute;left:-52px;top:26px}
+      .card-elevated:has(span.w-6)::before{content:'';position:absolute;left:-40px;top:58px;bottom:-50px;width:4px;border-inline:1px solid var(--gris)}
+      .card-elevated:last-of-type::before{display:none}
+    }
+    html body label{font-size:.8125rem;font-weight:500;margin-bottom:6px}
+    html body input,html body select{border:1px solid #c9d1d3;border-radius:8px;min-height:42px;padding:8px 12px;font-size:.875rem;background-color:#fff}
+    html body input:focus,html body select:focus{outline:3px solid #1f687333;border-color:var(--agua)}
+    html body input[readonly]{background:var(--suave);border-color:transparent;color:var(--agua);font-weight:700;font-size:1.1rem}
+    html body .proyecto-card{background:#f8f9f9;border:1px solid var(--linea);border-radius:12px;padding:20px}
+    html body .proyecto-card span.bg-sky-600{background:none;padding:0;color:var(--agua);font-size:.95rem;text-transform:capitalize}
+    html body .proyecto-card h4{color:var(--tinta);font-size:.875rem;font-weight:600}
+    html body .entregable-row{background:var(--suave);border:0;border-radius:10px;padding:12px}
+    html body button[class*="text-sky-700"],html body button[class*="text-emerald-700"]{color:var(--agua);background:#fff;border:1px solid var(--agua);border-radius:8px;padding:8px 14px;font-size:.8125rem;text-decoration:none}
+    html body button[class*="text-sky-700"]:hover,html body button[class*="text-emerald-700"]:hover{background:var(--suave)}
+    html body button[type=submit]{background:var(--agua);border-radius:8px;box-shadow:none;width:100%;max-width:280px}
+    html body button[type=submit]:hover{background:var(--tinta)}
+    button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+    
+    /* ESTILOS VIVOS */
+    html body{background:#e7f1f3 linear-gradient(#0b3a4a0d 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#0b3a4a0d 1px,transparent 1px),linear-gradient(90deg,#0b3a4a0d 1px,transparent 1px)}
+    html body .marca{background:radial-gradient(circle at 85% 20%,#14879a,#0b3a4a 65%);border:0;color:#fff;position:relative;overflow:hidden}
+    html body .marca>div{padding:40px 16px 96px;gap:40px}
+    html body .marca h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;line-height:1.05;max-width:13ch}
+    html body .marca p{color:#bdeaf0;margin-top:10px}
+    .marca::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:48px;background:#e7f1f3;clip-path:polygon(0 60%,15% 25%,32% 55%,50% 80%,68% 45%,84% 15%,100% 50%,100% 100%,0 100%)}
+    #avance{position:sticky;top:0;z-index:20;max-width:64rem;margin:-44px auto 0;width:calc(100% - 32px);background:#fff;border-radius:999px;padding:10px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px #0b3a4a33;font-weight:700;font-size:.85rem}
+    #tubo{flex:1;height:14px;border:2px solid #0b3a4a;border-radius:9px;overflow:hidden}
+    #agua{height:100%;width:0;background:linear-gradient(90deg,#14879a,#2fd0d8);transition:width .5s}
+    html body .card-elevated{border:0;border-radius:22px;box-shadow:0 14px 34px #0b3a4a1a;border-top:8px solid var(--c)}
+    #form-planeacion>.card-elevated:nth-of-type(1){--c:#14879a}
+    #form-planeacion>.card-elevated:nth-of-type(2){--c:#f29f05}
+    #form-planeacion>.card-elevated:nth-of-type(3){--c:#0b3a4a}
+    html body .card-elevated span.w-6{width:44px;height:44px;background:var(--c);border:0;color:#fff;font-size:1.15rem}
+    html body .card-elevated h2{font-size:1.5rem;font-weight:800}
+    html body input,html body select{border-width:2px;background-color:#f7fbfc}
+    html body .proyecto-card{background:#fff8ea;border:2px solid #f29f05}
+    html body .proyecto-card span.bg-sky-600{background:#f29f05;color:#24363f;padding:6px 14px;border-radius:999px}
+    html body .entregable-row{background:#fff;border-left:5px solid #14879a}
+    html body .card-elevated>.bg-slate-50{background:#0b3a4a;color:#fff;border:0;padding:22px;border-radius:16px}
+    html body .card-elevated>.bg-slate-50 p{color:#bdeaf0}
+    html body .card-elevated>.bg-slate-50 input{color:#0b3a4a}
+    html body .card-elevated>.bg-slate-50 input[readonly]{background:#2fd0d8;font-size:1.5rem;min-height:52px}
+    #tanque{height:34px;background:#d5e9ec;border-radius:10px;overflow:hidden;position:relative;margin-top:14px}
+    #tanque i{display:block;height:100%;width:0;background:#14879a;transition:width .5s}
+    #tanque b{position:absolute;inset:0;display:grid;place-items:center;font-size:.85rem;color:#fff}
+    html body button[type=submit]{background:#f29f05;color:#24363f;max-width:none;font-size:1.1rem;padding:18px;border-radius:999px;box-shadow:0 8px 20px #f29f0555}
+    html body button[type=submit]:hover{background:#ffb52e}
+    @media(prefers-reduced-motion:reduce){#agua,#tanque i{transition:none}}
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-12">
 
-  <header class="glass-header text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-4">
-      <h1 class="text-xl font-extrabold tracking-tight">Ficha Personal de Planificación (CC-F01)</h1>
-      <p class="text-xs text-slate-300">CIED Ingeniería S.A.S. · Fase de Planeación</p>
-    </div>
-  </header>
+  <header class="marca"><div>
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAADUCAYAAADTGVdAAAA8jUlEQVR42u2ddbgc1dnAf9dv3CEGCRogQAmQYMWdFncoFKeFQoHSIh9QKC0tTqE4xWlxihZ31yDBJSFB4q7Xvj/ed7rL5d7dnTNnZmd339/z7HMjd2Znzpw5r5xXqs489yIMQ9kCeAio0Y8P2oBW4ANgS2CWDbNhlD2bAo/pu18oTbU2bkYWNUAXYA4w0dM564AVga42vIZRMVQDDWHXChNIRkf8C/itp3P1Bl73aHEZhlGetJlAMjpiiX58sDCk2W4YRgWbVYbRniqbY4ZhmEAy0kCzx3MtQgIbDMMwcmIuO6Mj1gUO8WAptQE9gb7AZBtWwzBMIBlhLeaN9eOT6fh1BRqGYQLJKGM+An6HBCHspkLpRuBdCnfvtgLDkSi9D4Dr9dhpwAIbYsMwTCAZ"]") alt="CIED Ingeniería S.A.S." />
+    <div><h1>Ficha Personal de Planificación</h1><p>Fase de planeación, formato CC-F01. Los campos con * son obligatorios.</p></div>
+  </div></header>
+  <div id="avance"><span>Tu avance</span><div id="tubo"><div id="agua"></div></div><span id="pct">0 %</span></div>
 
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
-    <form id="form-planeacion" onsubmit="enviarPlaneacion(event)" class="space-y-6">
+    <form id="form-planeacion" onsubmit="abrirResumen(event)" class="space-y-6">
       
       <!-- SECCIÓN 1: IDENTIFICACIÓN -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
@@ -31,7 +85,12 @@
           <h2 class="text-lg font-extrabold text-[#0f2537]">¿Quién soy en este ciclo?</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div><label class="block text-xs font-bold mb-1">Nombre Completo *</label><input type="text" id="nombre" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Nombre Completo *</label>
+            <select id="nombre" required class="w-full rounded-lg border p-2.5 text-sm bg-white" onchange="actualizarArea(this)">
+              <option value="">Cargando...</option>
+            </select>
+          </div>
           <div><label class="block text-xs font-bold mb-1">Cargo *</label><input type="text" id="cargo" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
           <div><label class="block text-xs font-bold mb-1">Ciclo N° *</label><input type="number" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. 10" /></div>
           <div><label class="block text-xs font-bold mb-1">Del (Fecha Inicio) *</label><input type="date" id="del" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
@@ -56,7 +115,7 @@
         </div>
       </div>
 
-      <!-- SECCIÓN 2: PROYECTOS, COMPONENTES Y ENTREGABLES -->
+      <!-- SECCIÓN 2: PROYECTOS -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
           <div class="flex items-center gap-3">
@@ -65,17 +124,15 @@
           </div>
           <button type="button" onclick="addProyecto()" class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-lg border border-sky-200 hover:bg-sky-100 transition">+ Agregar Proyecto</button>
         </div>
-        
         <div id="proyectos-container" class="space-y-6"></div>
       </div>
 
-      <!-- SECCIÓN 4: CAPACIDAD (Se eliminó la 3) -->
+      <!-- SECCIÓN 3: CAPACIDAD -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
-          <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">4</span>
+          <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">3</span>
           <h2 class="text-lg font-extrabold text-[#0f2537]">¿Con qué cuento? (Capacidad)</h2>
         </div>
-        
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
           <div>
             <label class="block text-xs font-bold mb-1">Días Hábiles del Ciclo</label>
@@ -95,19 +152,35 @@
             <input type="text" id="horas_disp" readonly class="w-full rounded-lg border p-2 text-sm bg-slate-200 font-bold text-sky-700" />
           </div>
         </div>
+        <div id="tanque"><i style="background:#7fdde3"></i><b style="color:#0b3a4a"></b></div>
       </div>
 
-      <!-- BOTÓN GUARDAR -->
       <div class="flex justify-end pt-4">
-        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Guardar Planeación</button>
+        <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Revisar y Guardar Planeación</button>
       </div>
 
     </form>
   </main>
 
+  <!-- MODAL RESUMEN -->
+  <div id="modalResumen" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-slate-200 bg-slate-50 sticky top-0">
+        <h3 class="text-xl font-extrabold text-[#0f2537]">Resumen de tu Planeación</h3>
+        <p class="text-sm text-slate-500">Revisa que todo esté correcto antes de enviar.</p>
+      </div>
+      <div id="resumen-contenido" class="p-6 space-y-4 text-sm"></div>
+      <div class="p-6 border-t border-slate-200 flex justify-end gap-3 bg-slate-50 sticky bottom-0">
+        <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition">Corregir</button>
+        <button type="button" onclick="confirmarEnvio()" class="px-5 py-2.5 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-md transition">Confirmar y Enviar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbx_R0KiiqR70sMqNa5-9hF7kqtMN3i7vi8IvC59equ-RtwCrr8EDyobhWkvjwtxoVpX6Q/exec';
     let catContratos = {};
+    let catProfesionales = [];
     let contadorProyectos = 0;
 
     async function cargarCatalogos() {
@@ -115,7 +188,14 @@
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
         catContratos = data.contratos || {};
+        catProfesionales = data.profesionales || [];
         
+        const selProf = document.getElementById('nombre');
+        selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
+        catProfesionales.forEach(p => {
+          selProf.innerHTML += `<option value="${p.nombre}" data-area="${p.area}">${p.nombre}</option>`;
+        });
+
         addProyecto(); 
         calcularCapacidad();
       } catch (e) {
@@ -123,7 +203,19 @@
       }
     }
 
-    // --- SECCIÓN 2: PROYECTOS DINÁMICOS ---
+    function actualizarArea(sel) {
+      const area = sel.options[sel.selectedIndex].getAttribute('data-area');
+      if(area) {
+        const selEsp = document.getElementById('especialidad');
+        for(let i=0; i<selEsp.options.length; i++){
+          if(selEsp.options[i].value === area || selEsp.options[i].text === area){
+             selEsp.selectedIndex = i; break;
+          }
+        }
+      }
+    }
+
+    // --- SECCIÓN 2: PROYECTOS ---
     function addProyecto() {
       contadorProyectos++;
       const container = document.getElementById('proyectos-container');
@@ -137,7 +229,7 @@
       div.innerHTML = `
         <button type="button" onclick="this.closest('.proyecto-card').remove();" class="absolute top-2 right-2 text-rose-500 font-bold hover:text-rose-700">✕</button>
         <div class="flex items-center gap-3 mb-2">
-          <span class="bg-sky-600 text-white text-xs font-bold px-2 py-1 rounded">PROYECTO ${contadorProyectos}</span>
+          <span class="bg-sky-600 text-white text-xs font-bold px-2 py-1 rounded">Proyecto ${contadorProyectos}</span>
         </div>
         
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
@@ -161,10 +253,8 @@
           </div>
         </div>
 
-        <!-- Zona de Componentes Extras -->
         <div class="componentes-extras space-y-4"></div>
 
-        <!-- Entregables del Componente Principal -->
         <div class="bg-white border border-slate-200 rounded-lg p-3 space-y-3">
           <div class="flex justify-between items-center border-b border-slate-100 pb-2">
             <h4 class="text-xs font-bold text-sky-800">Entregables del Componente Principal</h4>
@@ -173,14 +263,12 @@
           <button type="button" onclick="addEntregable(this)" class="text-[11px] font-bold text-sky-700 hover:underline">+ Agregar otro entregable</button>
         </div>
 
-        <!-- Botón para agregar más componentes al proyecto -->
         <div class="flex justify-end pt-2">
           <button type="button" onclick="addComponenteExtra(this)" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 hover:bg-emerald-100 transition">+ Agregar otro componente</button>
         </div>
       `;
       
       container.appendChild(div);
-      // Agregamos el primer entregable por defecto
       addEntregable(div.querySelector('.bg-white button'));
     }
 
@@ -211,7 +299,6 @@
       }
     }
 
-    // --- LÓGICA DE ENTREGABLES Y COMPONENTES ---
     function addEntregable(btn) {
       const contenedor = btn.closest('.bg-white').querySelector('.entregables-container');
       const div = document.createElement('div');
@@ -227,29 +314,23 @@
     }
 
     function addComponenteExtra(btn) {
-      // Confirmación condicional (IF) tal como lo solicitaste
       if (!confirm('¿Deseas agregar otro componente a este proyecto?')) return;
-
       const card = btn.closest('.proyecto-card');
       const container = card.querySelector('.componentes-extras');
-      
       const div = document.createElement('div');
       div.className = 'componente-extra bg-white border border-slate-200 rounded-lg p-3 space-y-3 relative';
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove()" class="absolute top-2 right-2 text-rose-500 font-bold">X</button>
-        
         <div>
           <label class="block text-xs font-bold mb-1">Componente Adicional *</label>
           <select class="comp-extra-select w-full rounded border p-2 text-sm" required>
             <option value="">Selecciona componente...</option>
           </select>
         </div>
-
         <div class="entregables-container space-y-2"></div>
         <button type="button" onclick="addEntregable(this)" class="text-[11px] font-bold text-sky-700 hover:underline">+ Agregar otro entregable</button>
       `;
 
-      // Llenar el select con los componentes del producto seleccionado
       const contrato = card.querySelector('.proy-contrato').value;
       const producto = card.querySelector('.proy-producto').value;
       const selExtra = div.querySelector('.comp-extra-select');
@@ -264,110 +345,5 @@
       addEntregable(div.querySelector('button'));
     }
 
-    // --- SECCIÓN 4: CAPACIDAD (8.4 Horas) ---
     function calcularCapacidad() {
-      const habiles = parseFloat(document.getElementById('dias_habiles').value) || 0;
-      const noDisp = parseFloat(document.getElementById('dias_no_disp').value) || 0;
-      
-      // No permitir números negativos
-      const disponibles = Math.max(0, habiles - noDisp);
-      
-      // Cálculo con 8.4 horas por día
-      const horas = disponibles * 8.4;
-      
-      document.getElementById('dias_disp').value = disponibles.toFixed(1);
-      document.getElementById('horas_disp').value = horas.toFixed(1) + ' h';
-    }
-
-    // --- ENVIAR ---
-    function enviarPlaneacion(e) {
-      e.preventDefault();
-      
-      const proyectos = [];
-      document.querySelectorAll('.proyecto-card').forEach(blk => {
-        const contrato = blk.querySelector('.proy-contrato').value;
-        const producto = blk.querySelector('.proy-producto').value;
-        
-        // 1. Recolectar el componente principal
-        const compPrincipal = blk.querySelector('.proy-componente').value;
-        const entregablesPrincipal = [];
-        blk.querySelector('.bg-white .entregables-container').querySelectorAll('.entregable-row').forEach(row => {
-          const nom = row.querySelector('.ent-nombre').value;
-          if(nom) {
-            entregablesPrincipal.push({
-              nombre: nom,
-              sirve: row.querySelector('.ent-sirve').value,
-              criterio: row.querySelector('.ent-criterio').value,
-              fecha: row.querySelector('.ent-fecha').value
-            });
-          }
-        });
-
-        if(compPrincipal && entregablesPrincipal.length > 0) {
-            proyectos.push({ contrato, producto, componente: compPrincipal, entregables: entregablesPrincipal });
-        }
-
-        // 2. Recolectar los componentes extras
-        blk.querySelectorAll('.componente-extra').forEach(compBlock => {
-          const compExtra = compBlock.querySelector('.comp-extra-select').value;
-          const entregablesExtra = [];
-          compBlock.querySelectorAll('.entregable-row').forEach(row => {
-            const nom = row.querySelector('.ent-nombre').value;
-            if(nom) {
-              entregablesExtra.push({
-                nombre: nom,
-                sirve: row.querySelector('.ent-sirve').value,
-                criterio: row.querySelector('.ent-criterio').value,
-                fecha: row.querySelector('.ent-fecha').value
-              });
-            }
-          });
-          if(compExtra && entregablesExtra.length > 0) {
-              proyectos.push({ contrato, producto, componente: compExtra, entregables: entregablesExtra });
-          }
-        });
-      });
-
-      if(proyectos.length === 0) return alert("Debes agregar al menos un proyecto con un entregable.");
-
-      const record = {
-        nombre: document.getElementById('nombre').value,
-        cargo: document.getElementById('cargo').value,
-        ciclo: document.getElementById('ciclo').value,
-        fecha_inicio: document.getElementById('del').value,
-        fecha_fin: document.getElementById('al').value,
-        fecha_plan: document.getElementById('fecha_plan').value,
-        especialidad: document.getElementById('especialidad').value,
-        rol: document.getElementById('rol').value,
-        proyectos: proyectos,
-        dias_habiles: document.getElementById('dias_habiles').value,
-        dias_no_disp: document.getElementById('dias_no_disp').value,
-        capacidad_total: document.getElementById('horas_disp').value,
-        tareas: [] // Ahora las tareas están dentro de los entregables
-      };
-
-      fetch(WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ etapa: 'Planeacion', record: record })
-      })
-      .then(res => res.json())
-      .then(data => {
-        if(data.ok) {
-          alert('¡Planeación guardada exitosamente!');
-          document.getElementById('form-planeacion').reset();
-          document.getElementById('proyectos-container').innerHTML = '';
-          contadorProyectos = 0;
-          cargarCatalogos();
-        } else {
-          alert('Error: ' + data.error);
-        }
-      })
-      .catch(err => alert('Error de conexión.'));
-    }
-
-    window.onload = cargarCatalogos;
-  </script>
-</body>
-</html>
+      const habiles = parseFloat(document.getElementById('dias_hab
