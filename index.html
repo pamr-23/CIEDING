@@ -35,7 +35,6 @@
     html body button[type=submit]:hover{background:var(--tinta)}
     button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
     
-    /* ESTILOS VIVOS */
     html body{background:#e7f1f3 linear-gradient(#0b3a4a0d 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#0b3a4a0d 1px,transparent 1px),linear-gradient(90deg,#0b3a4a0d 1px,transparent 1px)}
     html body .marca{background:radial-gradient(circle at 85% 20%,#14879a,#0b3a4a 65%);border:0;color:#fff;position:relative;overflow:hidden}
     html body .marca>div{padding:40px 16px 96px;gap:40px}
@@ -85,13 +84,12 @@
           <h2 class="text-lg font-extrabold text-[#0f2537]">¿Quién soy en este ciclo?</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div>
+          <div class="lg:col-span-2">
             <label class="block text-xs font-bold mb-1">Nombre Completo *</label>
             <select id="nombre" required class="w-full rounded-lg border p-2.5 text-sm bg-white" onchange="actualizarArea(this)">
-              <option value="">Cargando...</option>
+              <option value="">Cargando nombres...</option>
             </select>
           </div>
-          <div><label class="block text-xs font-bold mb-1">Cargo *</label><input type="text" id="cargo" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
           <div><label class="block text-xs font-bold mb-1">Ciclo N° *</label><input type="number" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. 10" /></div>
           <div><label class="block text-xs font-bold mb-1">Del (Fecha Inicio) *</label><input type="date" id="del" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
           <div><label class="block text-xs font-bold mb-1">Al (Fecha Fin) *</label><input type="date" id="al" required class="w-full rounded-lg border p-2.5 text-sm" /></div>
@@ -101,7 +99,7 @@
           <div>
             <label class="block text-xs font-bold mb-1">Especialidad Principal *</label>
             <select id="especialidad" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
-              <option value="">Selecciona...</option>
+              <option value="">Selecciona tu área...</option>
               <option>Hidráulica</option><option>Geoambiente</option><option>Estructural</option><option>Presupuestos</option><option>AT - Dibujo</option><option>AT - Topografía</option><option>AT - GST</option><option>AT - Ingeniería Base</option><option>Viabilización</option><option>Gestión de Proyectos</option><option>Externo/Proveedor</option><option>Otra</option>
             </select>
           </div>
@@ -187,9 +185,13 @@
       try {
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
+        
+        if(!data.ok) throw new Error(data.error);
+
         catContratos = data.contratos || {};
         catProfesionales = data.profesionales || [];
         
+        // Llenar select de nombres
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
         catProfesionales.forEach(p => {
@@ -199,7 +201,7 @@
         addProyecto(); 
         calcularCapacidad();
       } catch (e) {
-        alert('Error cargando catálogos. Verifica la URL del Webhook.');
+        alert('Error cargando catálogos: ' + e.message);
       }
     }
 
@@ -215,7 +217,7 @@
       }
     }
 
-    // --- SECCIÓN 2: PROYECTOS ---
+    // --- SECCIÓN 2: PROYECTOS DINÁMICOS ---
     function addProyecto() {
       contadorProyectos++;
       const container = document.getElementById('proyectos-container');
@@ -346,4 +348,14 @@
     }
 
     function calcularCapacidad() {
-      const habiles = parseFloat(document.getElementById('dias_hab
+      const habiles = parseFloat(document.getElementById('dias_habiles').value) || 0;
+      const noDisp = parseFloat(document.getElementById('dias_no_disp').value) || 0;
+      
+      const disponibles = Math.max(0, habiles - noDisp);
+      const horas = disponibles * 8.4;
+      
+      document.getElementById('dias_disp').value = disponibles.toFixed(1);
+      document.getElementById('horas_disp').value = horas.toFixed(1) + ' h';
+    }
+
+    // ---
