@@ -11,6 +11,7 @@
     html body{font-family:'Figtree',sans-serif;background:var(--fondo);color:var(--tinta)}
     .marca{background:#fff;border-bottom:1px solid var(--linea)}
     .marca>div{max-width:64rem;margin:auto;padding:20px 16px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+    .marca img{width:180px;}
     .marca h1{font-size:1.5rem;font-weight:500;line-height:1.25}
     .marca p{font-size:.875rem;color:#5d6b72}
     html body .card-elevated{border:1px solid var(--linea);border-radius:14px;box-shadow:none;padding:28px;position:relative}
@@ -38,6 +39,7 @@
     html body{background:#e7f1f3 linear-gradient(#0b3a4a0d 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#0b3a4a0d 1px,transparent 1px),linear-gradient(90deg,#0b3a4a0d 1px,transparent 1px)}
     html body .marca{background:radial-gradient(circle at 85% 20%,#14879a,#0b3a4a 65%);border:0;color:#fff;position:relative;overflow:hidden}
     html body .marca>div{padding:40px 16px 96px;gap:40px}
+    .marca img{width:230px;filter:brightness(0) invert(1)}
     html body .marca h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;line-height:1.05;max-width:13ch}
     html body .marca p{color:#bdeaf0;margin-top:10px}
     .marca::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:48px;background:#e7f1f3;clip-path:polygon(0 60%,15% 25%,32% 55%,50% 80%,68% 45%,84% 15%,100% 50%,100% 100%,0 100%)}
@@ -69,7 +71,7 @@
 <body class="min-h-screen flex flex-col pb-12">
 
   <header class="marca"><div>
-    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAaQAAADUCAYAAADTGVdAAAA8jUlEQVR42u2ddbgc1dnAf9dv3CEGCRogQAmQYMWdFncoFKeFQoHSIh9QKC0tTqE4xWlxihZ31yDBJSFB4q7Xvj/ed7rL5d7dnTNnZmd339/z7HMjd2Znzpw5r5xXqs489yIMQ9kCeAio0Y8P2oBW4ANgS2CWDbNhlD2bAo/pu18oTbU2bkYWNUAXYA4w0dM564AVga42vIZRMVQDDWHXChNIRkf8C/itp3P1Bl73aHEZhlGetJlAMjpiiX58sDCk2W4YRgWbVYbRniqbY4ZhmEAy0kCzx3MtQgIbDMMwcmIuO6Mj1gUO8WAptQE9gb7AZBtWwzBMIBlhLeaN9eOT6fh1BRqGYQLJKGM+An6HBCHspkLpRuBdCnfvtgLDkSi9D4Dr9dhpwAIbYsMwTCAZ"]") alt="CIED Ingeniería S.A.S." />
+    <img src="logo.png" alt="CIED Ingeniería S.A.S." onerror="this.style.display='none'" />
     <div><h1>Ficha Personal de Planificación</h1><p>Fase de planeación, formato CC-F01. Los campos con * son obligatorios.</p></div>
   </div></header>
   <div id="avance"><span>Tu avance</span><div id="tubo"><div id="agua"></div></div><span id="pct">0 %</span></div>
@@ -87,7 +89,7 @@
           <div class="lg:col-span-2">
             <label class="block text-xs font-bold mb-1">Nombre Completo *</label>
             <select id="nombre" required class="w-full rounded-lg border p-2.5 text-sm bg-white" onchange="actualizarArea(this)">
-              <option value="">Cargando nombres...</option>
+              <option value="">Cargando...</option>
             </select>
           </div>
           <div><label class="block text-xs font-bold mb-1">Ciclo N° *</label><input type="number" id="ciclo" required class="w-full rounded-lg border p-2.5 text-sm" placeholder="Ej. 10" /></div>
@@ -99,7 +101,7 @@
           <div>
             <label class="block text-xs font-bold mb-1">Especialidad Principal *</label>
             <select id="especialidad" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
-              <option value="">Selecciona tu área...</option>
+              <option value="">Selecciona...</option>
               <option>Hidráulica</option><option>Geoambiente</option><option>Estructural</option><option>Presupuestos</option><option>AT - Dibujo</option><option>AT - Topografía</option><option>AT - GST</option><option>AT - Ingeniería Base</option><option>Viabilización</option><option>Gestión de Proyectos</option><option>Externo/Proveedor</option><option>Otra</option>
             </select>
           </div>
@@ -358,4 +360,148 @@
       document.getElementById('horas_disp').value = horas.toFixed(1) + ' h';
     }
 
-    // ---
+    // --- MODAL Y ENVÍO ---
+    let datosPlaneacion = {};
+
+    function abrirResumen(e) {
+      e.preventDefault();
+      
+      const proyectos = [];
+      document.querySelectorAll('.proyecto-card').forEach(blk => {
+        const contrato = blk.querySelector('.proy-contrato').value;
+        const producto = blk.querySelector('.proy-producto').value;
+        
+        // Componente Principal
+        const compPrincipal = blk.querySelector('.proy-componente').value;
+        const entregablesPrincipal = [];
+        blk.querySelector('.bg-white .entregables-container').querySelectorAll('.entregable-row').forEach(row => {
+          const nom = row.querySelector('.ent-nombre').value;
+          if(nom) {
+            entregablesPrincipal.push({
+              nombre: nom,
+              sirve: row.querySelector('.ent-sirve').value,
+              criterio: row.querySelector('.ent-criterio').value,
+              fecha: row.querySelector('.ent-fecha').value
+            });
+          }
+        });
+
+        if(compPrincipal && entregablesPrincipal.length > 0) {
+            proyectos.push({ contrato, producto, componente: compPrincipal, entregables: entregablesPrincipal });
+        }
+
+        // Componentes Extras
+        blk.querySelectorAll('.componente-extra').forEach(compBlock => {
+          const compExtra = compBlock.querySelector('.comp-extra-select').value;
+          const entregablesExtra = [];
+          compBlock.querySelectorAll('.entregable-row').forEach(row => {
+            const nom = row.querySelector('.ent-nombre').value;
+            if(nom) {
+              entregablesExtra.push({
+                nombre: nom,
+                sirve: row.querySelector('.ent-sirve').value,
+                criterio: row.querySelector('.ent-criterio').value,
+                fecha: row.querySelector('.ent-fecha').value
+              });
+            }
+          });
+          if(compExtra && entregablesExtra.length > 0) {
+              proyectos.push({ contrato, producto, componente: compExtra, entregables: entregablesExtra });
+          }
+        });
+      });
+
+      if(proyectos.length === 0) return alert("Debes agregar al menos un proyecto con un entregable.");
+
+      datosPlaneacion = {
+        nombre: document.getElementById('nombre').value,
+        ciclo: document.getElementById('ciclo').value,
+        fecha_inicio: document.getElementById('del').value,
+        fecha_fin: document.getElementById('al').value,
+        fecha_plan: document.getElementById('fecha_plan').value,
+        especialidad: document.getElementById('especialidad').value,
+        rol: document.getElementById('rol').value,
+        proyectos: proyectos,
+        dias_habiles: document.getElementById('dias_habiles').value,
+        dias_no_disp: document.getElementById('dias_no_disp').value,
+        capacidad_total: document.getElementById('horas_disp').value
+      };
+
+      // Armar el HTML del resumen
+      let html = `
+        <p><strong>Nombre:</strong> ${datosPlaneacion.nombre}</p>
+        <p><strong>Ciclo:</strong> ${datosPlaneacion.ciclo}</p>
+        <p><strong>Especialidad:</strong> ${datosPlaneacion.especialidad} (${datosPlaneacion.rol})</p>
+        <p><strong>Capacidad:</strong> ${datosPlaneacion.dias_habiles} hábiles, ${datosPlaneacion.dias_no_disp} no disponibles. <strong>Total: ${datosPlaneacion.capacidad_total}</strong></p>
+        <hr class="my-2 border-slate-300">
+        <p class="font-bold text-[#0f2537] mb-2">Proyectos y Entregables:</p>
+        <ul class="list-disc pl-5 space-y-2">
+      `;
+      
+      proyectos.forEach(p => {
+        html += `<li><strong>${p.contrato} - ${p.producto}</strong> (Comp: ${p.componente})<br>`;
+        p.entregables.forEach(e => {
+          html += `<span class="text-xs text-slate-500">↳ ${e.nombre} (Fecha meta: ${e.fecha})</span><br>`;
+        });
+        html += `</li>`;
+      });
+      html += `</ul>`;
+
+      document.getElementById('resumen-contenido').innerHTML = html;
+      document.getElementById('modalResumen').classList.remove('hidden');
+    }
+
+    function cerrarResumen() {
+      document.getElementById('modalResumen').classList.add('hidden');
+    }
+
+    function confirmarEnvio() {
+      document.getElementById('modalResumen').classList.add('hidden');
+      
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if(data.ok) {
+          alert('¡Planeación guardada exitosamente!');
+          document.getElementById('form-planeacion').reset();
+          document.getElementById('proyectos-container').innerHTML = '';
+          contadorProyectos = 0;
+          cargarCatalogos();
+        } else {
+          alert('Error: ' + data.error);
+        }
+      })
+      .catch(err => alert('Error de conexión.'));
+    }
+
+    window.onload = cargarCatalogos;
+  </script>
+  
+  <script>
+    (()=>{
+      const form=document.getElementById('form-planeacion');
+      const ver=()=>{const f=[...form.querySelectorAll('[required]')];
+        const n=f.length?Math.round(f.filter(e=>e.value).length/f.length*100):0;
+        document.getElementById('agua').style.width=n+'%';
+        document.getElementById('pct').textContent=n+' %';};
+      ['input','change'].forEach(t=>form.addEventListener(t,ver));
+      form.addEventListener('reset',()=>setTimeout(ver));
+      new MutationObserver(ver).observe(form,{childList:true,subtree:true});
+      
+      const base=calcularCapacidad;
+      calcularCapacidad=()=>{base();
+        const h=+document.getElementById('dias_habiles').value||0;
+        const d=+document.getElementById('dias_disp').value||0;
+        const n=h?Math.min(100,Math.round(d/h*100)):0;
+        document.querySelector('#tanque i').style.width=n+'%';
+        document.querySelector('#tanque b').textContent='Disponibilidad del ciclo: '+n+' %';};
+      calcularCapacidad(); ver();
+    })();
+  </script>
+</body>
+</html>
