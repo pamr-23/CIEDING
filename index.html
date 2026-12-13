@@ -37,7 +37,6 @@
     html body button[type=submit]:hover{background:var(--tinta)}
     button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
     
-    /* VIBRANT DESIGN */
     html body{background:#e7f1f3 linear-gradient(#0b3a4a0d 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#0b3a4a0d 1px,transparent 1px),linear-gradient(90deg,#0b3a4a0d 1px,transparent 1px)}
     html body .marca{background:radial-gradient(circle at 85% 20%,#14879a,#0b3a4a 65%);border:0;color:#fff;position:relative;overflow:hidden}
     html body .marca>div{padding:40px 16px 96px;gap:40px}
@@ -167,20 +166,14 @@
   <!-- MODAL RESUMEN -->
   <div id="modalResumen" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
-      
-      <!-- Cabecera del Modal -->
       <div class="p-6 border-b border-slate-200 bg-slate-50 rounded-t-2xl">
         <h3 class="text-xl font-extrabold text-[#0f2537]">Ficha Guía de Actividades</h3>
         <p class="text-sm text-slate-500">Revisa que todo esté correcto antes de generar tu PDF y enviar al sistema.</p>
       </div>
-      
-      <!-- Contenido del Resumen (Lo que se convierte en PDF) -->
       <div id="resumen-contenido" class="p-6 space-y-4 text-sm overflow-y-auto flex-1"></div>
-      
-      <!-- Botones -->
       <div class="p-6 border-t border-slate-200 flex flex-wrap justify-end gap-3 bg-slate-50 rounded-b-2xl">
         <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition">Corregir</button>
-        <button type="button" id="btn-pdf" onclick="descargarYEnviar()" class="px-6 py-2.5 bg-[#f29f05] hover:bg-[#ffb52e] text-[#24363f] font-bold rounded-xl shadow-md transition flex items-center gap-2">
+        <button type="button" id="btn-pdf" onclick="descargarYEnviar(event)" class="px-6 py-2.5 bg-[#f29f05] hover:bg-[#ffb52e] text-[#24363f] font-bold rounded-xl shadow-md transition flex items-center gap-2">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
           Descargar PDF y Enviar
         </button>
@@ -198,13 +191,11 @@
       try {
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
-        
         if(!data.ok) throw new Error(data.error);
 
         catContratos = data.contratos || {};
         catProfesionales = data.profesionales || [];
         
-        // Llenar select de nombres
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
         catProfesionales.forEach(p => {
@@ -230,7 +221,6 @@
       }
     }
 
-    // --- SECCIÓN 2: PROYECTOS DINÁMICOS ---
     function addProyecto() {
       contadorProyectos++;
       const container = document.getElementById('proyectos-container');
@@ -370,13 +360,13 @@
       document.getElementById('dias_disp').value = disponibles.toFixed(1);
       document.getElementById('horas_disp').value = horas.toFixed(1) + ' h';
       
-      // Actualizar la barra de tanque
       const porcentaje = habiles > 0 ? Math.min(100, Math.round((disponibles / habiles) * 100)) : 0;
-      document.querySelector('#tanque i').style.width = porcentaje + '%';
-      document.querySelector('#tanque b').textContent = 'Disponibilidad del ciclo: ' + porcentaje + ' %';
+      const tanqueI = document.querySelector('#tanque i');
+      const tanqueB = document.querySelector('#tanque b');
+      if (tanqueI) tanqueI.style.width = porcentaje + '%';
+      if (tanqueB) tanqueB.textContent = 'Disponibilidad del ciclo: ' + porcentaje + ' %';
     }
 
-    // --- MODAL, RESUMEN Y PDF ---
     let datosPlaneacion = {};
 
     function abrirResumen(e) {
@@ -387,7 +377,6 @@
         const contrato = blk.querySelector('.proy-contrato').value;
         const producto = blk.querySelector('.proy-producto').value;
         
-        // Componente Principal
         const compPrincipal = blk.querySelector('.proy-componente').value;
         const entregablesPrincipal = [];
         blk.querySelector('.bg-white .entregables-container').querySelectorAll('.entregable-row').forEach(row => {
@@ -406,7 +395,6 @@
             proyectos.push({ contrato, producto, componente: compPrincipal, entregables: entregablesPrincipal });
         }
 
-        // Componentes Extras
         blk.querySelectorAll('.componente-extra').forEach(compBlock => {
           const compExtra = compBlock.querySelector('.comp-extra-select').value;
           const entregablesExtra = [];
@@ -443,7 +431,6 @@
         capacidad_total: document.getElementById('horas_disp').value
       };
 
-      // Armar el HTML del resumen con diseño para el PDF
       let html = `
         <div style="border: 2px solid #1f6873; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
           <h2 style="color: #1f6873; font-size: 20px; margin-bottom: 10px; font-weight: bold;">CIED Ingeniería S.A.S.</h2>
@@ -460,4 +447,8 @@
       
       proyectos.forEach(p => {
         html += `
-          <li style="margin-bottom: 15px; padding: 10px; background: #f2
+          <li style="margin-bottom: 15px; padding: 10px; background: #f2f4f4; border-radius: 6px;">
+            <strong style="color: #1f6873; font-size: 14px;">${p.contrato} - ${p.producto}</strong><br>
+            <em style="color: #666; font-size: 12px;">Componente: ${p.componente}</em>
+            <ul style="margin-top: 5px; padding-left: 20px;">
+        `
