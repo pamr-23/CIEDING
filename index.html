@@ -354,4 +354,15 @@
 
     function cerrarResumen() { document.getElementById('modalResumen').classList.add('hidden'); }
 
-    function descarg
+    function descargarYEnviar(event) {
+      const elemento = document.getElementById('resumen-contenido');
+      if(!elemento || elemento.innerHTML.trim() === '') {
+        alert("No hay datos para generar el PDF.");
+        return;
+      }
+      const clon = elemento.cloneNode(true);
+      clon.style.width = '100%';
+      clon.style.backgroundColor = '#ffffff';
+      clon.style.color = '#000000';
+      clon.style.padding = '20px';
+      clon.style.fontFamily
