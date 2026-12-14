@@ -358,36 +358,57 @@
 
     function cerrarResumen() { document.getElementById('modalResumen').classList.add('hidden'); }
 
-    function descargarYEnviar(event) {
+        function descargarYEnviar(event) {
       const elemento = document.getElementById('resumen-contenido');
-      if(!elemento || elemento.innerHTML.trim() === '') { alert("No hay datos para generar el PDF."); return; }
-      const clon = elemento.cloneNode(true);
-      clon.style.width = '100%';
-      clon.style.backgroundColor = '#ffffff';
-      clon.style.color = '#000000';
-      clon.style.padding = '20px';
-      clon.style.fontFamily = 'Arial, sans-serif';
-      const opt = {
-        margin: 10,
-        filename: `Ficha_Planificacion_${datosPlaneacion.nombre.replace(/\s+/g, '_')}_Ciclo${datosPlaneacion.ciclo}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
+      if(!elemento || elemento.innerHTML.trim() === '') {
+        alert("No hay datos en el resumen para generar el PDF.");
+        return;
+      }
+
       const btn = event.target.closest('button');
       const textoOriginal = btn.innerHTML;
       btn.innerHTML = 'Generando PDF...';
       btn.disabled = true;
 
-      html2pdf().set(opt).from(clon).save().then(() => {
+      // 1. Creamos un contenedor visible fuera del modal (para que html2canvas lo capture)
+      const containerPDF = document.createElement('div');
+      containerPDF.style.position = 'fixed';
+      containerPDF.style.left = '-9999px';
+      containerPDF.style.top = '0';
+      containerPDF.style.width = '800px';
+      containerPDF.style.backgroundColor = '#ffffff';
+      containerPDF.style.color = '#000000';
+      containerPDF.style.padding = '30px';
+      containerPDF.style.fontFamily = 'Arial, sans-serif';
+      containerPDF.style.fontSize = '12px';
+      containerPDF.style.zIndex = '9999';
+      containerPDF.innerHTML = elemento.innerHTML;
+      
+      document.body.appendChild(containerPDF);
+
+      const opt = {
+        margin:       10,
+        filename:     `Ficha_Planificacion_${(datosPlaneacion.nombre||'Sin_Nombre').replace(/\s+/g, '_')}_Ciclo${datosPlaneacion.ciclo||''}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(containerPDF).save().then(() => {
+        // Limpiamos el contenedor temporal
+        document.body.removeChild(containerPDF);
+        
         btn.innerHTML = 'Enviando a Excel...';
+        
         return fetch(WEBHOOK_URL, {
           method: 'POST',
           mode: 'cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
         });
-      }).then(res => res.json()).then(data => {
+      })
+      .then(res => res.json())
+      .then(data => {
         if(data.ok) {
           alert('¡PDF descargado y Planeación guardada exitosamente!');
           document.getElementById('modalResumen').classList.add('hidden');
@@ -398,10 +419,14 @@
         } else {
           alert('El PDF se descargó, pero hubo un error en el Excel: ' + data.error);
         }
-      }).catch(err => {
-        console.error(err);
-        alert('Error de conexión.');
-      }).finally(() => {
+      })
+      .catch(err => {
+        console.error('Error:', err);
+        // Limpiamos el contenedor en caso de error
+        if(document.body.contains(containerPDF)) document.body.removeChild(containerPDF);
+        alert('Error al generar el PDF o enviar los datos.');
+      })
+      .finally(() => {
         btn.innerHTML = textoOriginal;
         btn.disabled = false;
       });
