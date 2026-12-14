@@ -358,7 +358,7 @@
 
     function cerrarResumen() { document.getElementById('modalResumen').classList.add('hidden'); }
 
-        function descargarYEnviar(event) {
+           function descargarYEnviar(event) {
       const elemento = document.getElementById('resumen-contenido');
       if(!elemento || elemento.innerHTML.trim() === '') {
         alert("No hay datos en el resumen para generar el PDF.");
@@ -370,21 +370,23 @@
       btn.innerHTML = 'Generando PDF...';
       btn.disabled = true;
 
-      // 1. Creamos un contenedor visible fuera del modal (para que html2canvas lo capture)
-      const containerPDF = document.createElement('div');
-      containerPDF.style.position = 'fixed';
-      containerPDF.style.left = '-9999px';
-      containerPDF.style.top = '0';
-      containerPDF.style.width = '800px';
-      containerPDF.style.backgroundColor = '#ffffff';
-      containerPDF.style.color = '#000000';
-      containerPDF.style.padding = '30px';
-      containerPDF.style.fontFamily = 'Arial, sans-serif';
-      containerPDF.style.fontSize = '12px';
-      containerPDF.style.zIndex = '9999';
-      containerPDF.innerHTML = elemento.innerHTML;
-      
-      document.body.appendChild(containerPDF);
+      // 1. Creamos un contenedor temporal VISIBLE (fuera del modal y sin scroll)
+      const pdfContainer = document.createElement('div');
+      pdfContainer.id = 'pdf-temp-container';
+      pdfContainer.style.position = 'absolute';
+      pdfContainer.style.top = '0';
+      pdfContainer.style.left = '0';
+      pdfContainer.style.width = '800px';
+      pdfContainer.style.backgroundColor = '#ffffff';
+      pdfContainer.style.color = '#000000';
+      pdfContainer.style.padding = '30px';
+      pdfContainer.style.fontFamily = 'Arial, sans-serif';
+      pdfContainer.style.fontSize = '12px';
+      pdfContainer.style.zIndex = '-1'; // Detrás del contenido, pero visible para el motor
+      pdfContainer.style.boxSizing = 'border-box';
+      pdfContainer.innerHTML = elemento.innerHTML;
+
+      document.body.appendChild(pdfContainer);
 
       const opt = {
         margin:       10,
@@ -394,42 +396,47 @@
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      html2pdf().set(opt).from(containerPDF).save().then(() => {
-        // Limpiamos el contenedor temporal
-        document.body.removeChild(containerPDF);
-        
-        btn.innerHTML = 'Enviando a Excel...';
-        
-        return fetch(WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
+      // 2. Forzamos un pequeño delay para que el navegador renderice el div
+      setTimeout(() => {
+        html2pdf().set(opt).from(pdfContainer).save().then(() => {
+          document.body.removeChild(pdfContainer);
+          btn.innerHTML = 'Enviando a Excel...';
+
+          fetch(WEBHOOK_URL, {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
+          })
+          .then(res => res.json())
+          .then(data => {
+            if(data.ok) {
+              alert('¡PDF descargado y Planeación guardada exitosamente!');
+              document.getElementById('modalResumen').classList.add('hidden');
+              document.getElementById('form-planeacion').reset();
+              document.getElementById('proyectos-container').innerHTML = '';
+              contadorProyectos = 0;
+              cargarCatalogos();
+            } else {
+              alert('El PDF se descargó, pero hubo un error en el Excel: ' + data.error);
+            }
+          })
+          .catch(err => {
+            console.error(err);
+            alert('El PDF se descargó, pero falló la conexión con el servidor.');
+          })
+          .finally(() => {
+            btn.innerHTML = textoOriginal;
+            btn.disabled = false;
+          });
+        }).catch(err => {
+          console.error('Error generando PDF:', err);
+          if(document.getElementById('pdf-temp-container')) document.body.removeChild(pdfContainer);
+          alert('Error al generar el PDF.');
+          btn.innerHTML = textoOriginal;
+          btn.disabled = false;
         });
-      })
-      .then(res => res.json())
-      .then(data => {
-        if(data.ok) {
-          alert('¡PDF descargado y Planeación guardada exitosamente!');
-          document.getElementById('modalResumen').classList.add('hidden');
-          document.getElementById('form-planeacion').reset();
-          document.getElementById('proyectos-container').innerHTML = '';
-          contadorProyectos = 0;
-          cargarCatalogos();
-        } else {
-          alert('El PDF se descargó, pero hubo un error en el Excel: ' + data.error);
-        }
-      })
-      .catch(err => {
-        console.error('Error:', err);
-        // Limpiamos el contenedor en caso de error
-        if(document.body.contains(containerPDF)) document.body.removeChild(containerPDF);
-        alert('Error al generar el PDF o enviar los datos.');
-      })
-      .finally(() => {
-        btn.innerHTML = textoOriginal;
-        btn.disabled = false;
-      });
+      }, 300); // 300ms de espera
     }
 
     window.onload = cargarCatalogos;
