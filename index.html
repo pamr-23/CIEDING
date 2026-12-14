@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Planeación de Ciclo - CIED</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root{--tinta:#24363f;--gris:#a0a5a8;--linea:#dce2e3;--fondo:#f2f4f4;--agua:#1f6873;--suave:#eaf2f2}
@@ -36,7 +35,8 @@
     html body button[type=submit]{background:var(--agua);border-radius:8px;box-shadow:none;width:100%;max-width:280px}
     html body button[type=submit]:hover{background:var(--tinta)}
     button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
-    /* DISEÑO VIBRANTE */
+    
+    /* VIBRANT DESIGN */
     html body{background:#e7f1f3 linear-gradient(#0b3a4a0d 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#0b3a4a0d 1px,transparent 1px),linear-gradient(90deg,#0b3a4a0d 1px,transparent 1px)}
     html body .marca{background:radial-gradient(circle at 85% 20%,#14879a,#0b3a4a 65%);border:0;color:#fff;position:relative;overflow:hidden}
     html body .marca>div{padding:40px 16px 96px;gap:40px}
@@ -67,16 +67,46 @@
     html body button[type=submit]{background:#f29f05;color:#24363f;max-width:none;font-size:1.1rem;padding:18px;border-radius:999px;box-shadow:0 8px 20px #f29f0555}
     html body button[type=submit]:hover{background:#ffb52e}
     @media(prefers-reduced-motion:reduce){#agua,#tanque i{transition:none}}
+
+    /* ESTILOS PARA IMPRIMIR A PDF */
+    @media print {
+      body * { visibility: hidden; }
+      #resumen-contenido, #resumen-contenido * { visibility: visible; }
+      #resumen-contenido {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        padding: 20px !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 12px !important;
+      }
+      #modalResumen > div > div:first-child,
+      #modalResumen > div > div:last-child {
+        display: none !important;
+      }
+      #modalResumen {
+        position: static !important;
+        background: #fff !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-12">
+
   <header class="marca"><div>
     <img src="logo.png" alt="CIED" onerror="this.style.display='none'" />
     <div><h1>Ficha Personal de Planificación</h1><p>Fase de planeación, formato CC-F01. Los campos con * son obligatorios.</p></div>
   </div></header>
   <div id="avance"><span>Tu avance</span><div id="tubo"><div id="agua"></div></div><span id="pct">0 %</span></div>
+
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
     <form id="form-planeacion" onsubmit="abrirResumen(event)" class="space-y-6">
+      
       <!-- SECCIÓN 1 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
@@ -143,9 +173,11 @@
       <div class="flex justify-end pt-4">
         <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Revisar y Guardar Planeación</button>
       </div>
+
     </form>
   </main>
 
+  <!-- MODAL RESUMEN -->
   <div id="modalResumen" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
       <div class="p-6 border-b border-slate-200 bg-slate-50 rounded-t-2xl">
@@ -155,7 +187,8 @@
       <div id="resumen-contenido" class="p-6 space-y-4 text-sm overflow-y-auto flex-1"></div>
       <div class="p-6 border-t border-slate-200 flex flex-wrap justify-end gap-3 bg-slate-50 rounded-b-2xl">
         <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl">Corregir</button>
-        <button type="button" id="btn-pdf" onclick="descargarYEnviar(event)" class="px-6 py-2.5 bg-[#f29f05] hover:bg-[#ffb52e] text-[#24363f] font-bold rounded-xl shadow-md">Descargar PDF y Enviar</button>
+        <button type="button" onclick="window.print()" class="px-6 py-2.5 bg-[#f29f05] hover:bg-[#ffb52e] text-[#24363f] font-bold rounded-xl shadow-md">Imprimir / Guardar PDF</button>
+        <button type="button" onclick="confirmarEnvio()" class="px-6 py-2.5 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-md">Guardar en Excel</button>
       </div>
     </div>
   </div>
@@ -290,7 +323,7 @@
       document.getElementById('horas_disp').value = horas.toFixed(1) + ' h';
       const pct = habiles > 0 ? Math.min(100, Math.round((disponibles/habiles)*100)) : 0;
       document.querySelector('#tanque i').style.width = pct + '%';
-      document.querySelector('#tanque b').textContent = 'Disponibilidad: ' + pct + ' %';
+      document.querySelector('#tanque b').textContent = 'Disponibilidad del ciclo: ' + pct + ' %';
     }
 
     function abrirResumen(e) {
@@ -358,103 +391,32 @@
 
     function cerrarResumen() { document.getElementById('modalResumen').classList.add('hidden'); }
 
-          
-           function descargarYEnviar(event) {
-      const elemento = document.getElementById('resumen-contenido');
-      if(!elemento || elemento.innerHTML.trim() === '') {
-        alert("No hay datos para generar el PDF.");
-        return;
-      }
-
-      const btn = event.target.closest('button');
-      const textoOriginal = btn.innerHTML;
-      btn.innerHTML = 'Generando PDF...';
-      btn.disabled = true;
-
-      // 1. Crear un contenedor temporal con dimensiones fijas
-      const pdfContainer = document.createElement('div');
-      pdfContainer.id = 'pdf-temp-container';
-      pdfContainer.style.position = 'fixed';
-      pdfContainer.style.top = '0';
-      pdfContainer.style.left = '0';
-      pdfContainer.style.width = '800px'; // Ancho fijo
-      pdfContainer.style.minHeight = '500px';
-      pdfContainer.style.backgroundColor = '#ffffff';
-      pdfContainer.style.color = '#000000';
-      pdfContainer.style.padding = '30px';
-      pdfContainer.style.fontFamily = 'Arial, sans-serif';
-      pdfContainer.style.fontSize = '12px';
-      pdfContainer.style.zIndex = '99999';
-      pdfContainer.style.boxSizing = 'border-box';
-      pdfContainer.style.overflow = 'visible';
-      pdfContainer.innerHTML = elemento.innerHTML;
-
-      document.body.appendChild(pdfContainer);
-
-      // 2. Esperar un momento para que el navegador renderice el contenido
-      setTimeout(() => {
-        const opt = {
-          margin:       10,
-          filename:     `Ficha_Planificacion_${(datosPlaneacion.nombre || 'Sin_Nombre').replace(/\s+/g, '_')}_Ciclo${datosPlaneacion.ciclo || ''}.pdf`,
-          image:        { type: 'jpeg', quality: 0.98 },
-          html2canvas:  { 
-            scale: 2, 
-            useCORS: true, 
-            backgroundColor: '#ffffff', 
-            logging: false,
-            scrollY: 0,
-            scrollX: 0
-          },
-          jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-
-        // 3. Generar el PDF desde el contenedor temporal
-        html2pdf().set(opt).from(pdfContainer).save()
-        .then(() => {
-          // Limpiar el contenedor temporal
-          document.body.removeChild(pdfContainer);
-          
-          btn.innerHTML = 'Enviando a Excel...';
-          
-          // 4. Enviar los datos al Excel
-          return fetch(WEBHOOK_URL, {
-            method: 'POST',
-            mode: 'cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
-          });
-        })
-        .then(res => res.json())
-        .then(data => {
-          if(data.ok) {
-            alert('¡PDF descargado y Planeación guardada exitosamente!');
-            document.getElementById('modalResumen').classList.add('hidden');
-            document.getElementById('form-planeacion').reset();
-            document.getElementById('proyectos-container').innerHTML = '';
-            contadorProyectos = 0;
-            cargarCatalogos();
-          } else {
-            alert('El PDF se descargó, pero hubo un error en el Excel: ' + data.error);
-          }
-        })
-        .catch(err => {
-          console.error('Error:', err);
-          // Asegurarse de limpiar el contenedor temporal
-          if(document.getElementById('pdf-temp-container')) {
-            document.body.removeChild(pdfContainer);
-          }
-          alert('Error al generar el PDF o enviar los datos.');
-        })
-        .finally(() => {
-          btn.innerHTML = textoOriginal;
-          btn.disabled = false;
-        });
-      }, 500); // Esperar 500ms para que se renderice
+    function confirmarEnvio() {
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if(data.ok) {
+          alert('¡Planeación guardada exitosamente en Excel!');
+          document.getElementById('modalResumen').classList.add('hidden');
+          document.getElementById('form-planeacion').reset();
+          document.getElementById('proyectos-container').innerHTML = '';
+          contadorProyectos = 0;
+          cargarCatalogos();
+        } else {
+          alert('Error: ' + data.error);
+        }
+      })
+      .catch(err => alert('Error de conexión.'));
     }
 
     window.onload = cargarCatalogos;
   </script>
-  
+
   <script>
     (()=>{
       const form=document.getElementById('form-planeacion');
