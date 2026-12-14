@@ -36,8 +36,6 @@
     html body button[type=submit]{background:var(--agua);border-radius:8px;box-shadow:none;width:100%;max-width:280px}
     html body button[type=submit]:hover{background:var(--tinta)}
     button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
-    
-    /* VIBRANT DESIGN */
     html body{background:#e7f1f3 linear-gradient(#0b3a4a0d 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#0b3a4a0d 1px,transparent 1px),linear-gradient(90deg,#0b3a4a0d 1px,transparent 1px)}
     html body .marca{background:radial-gradient(circle at 85% 20%,#14879a,#0b3a4a 65%);border:0;color:#fff;position:relative;overflow:hidden}
     html body .marca>div{padding:40px 16px 96px;gap:40px}
@@ -71,17 +69,13 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col pb-12">
-
   <header class="marca"><div>
-    <img src="logo.png" alt="CIED Ingeniería S.A.S." onerror="this.style.display='none'" />
+    <img src="logo.png" alt="CIED" onerror="this.style.display='none'" />
     <div><h1>Ficha Personal de Planificación</h1><p>Fase de planeación, formato CC-F01. Los campos con * son obligatorios.</p></div>
   </div></header>
   <div id="avance"><span>Tu avance</span><div id="tubo"><div id="agua"></div></div><span id="pct">0 %</span></div>
-
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
     <form id="form-planeacion" onsubmit="abrirResumen(event)" class="space-y-6">
-      
-      <!-- SECCIÓN 1 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
           <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">1</span>
@@ -104,7 +98,7 @@
             <label class="block text-xs font-bold mb-1">Especialidad Principal *</label>
             <select id="especialidad" required class="w-full rounded-lg border p-2.5 text-sm bg-white">
               <option value="">Selecciona...</option>
-              <option>Hidráulica</option><option>Geoambiente</option><option>Estructural</option><option>Presupuestos</option><option>AT - Dibujo</option><option>AT - Topografía</option><option>AT - GST</option><option>AT - Ingeniería Base</option><option>Viabilización</option><option>Gestión de Proyectos</option><option>Externo/Proveedor</option><option>Otra</option>
+              <option>HIDRÁULICA</option><option>GEOAMBIENTE</option><option>ESTRUCTURAL</option><option>PRESUPUESTOS</option><option>AT - DIBUJO</option><option>AT - TOPOGRAFÍA</option><option>AT - GST</option><option>AT - INGENIERIA BASE</option><option>VIABILIZACIÓN</option><option>GESTORA DE PROYECTOS</option><option>EXTERNO/PROVEEDOR</option><option>OTRA</option>
             </select>
           </div>
           <div>
@@ -117,7 +111,6 @@
         </div>
       </div>
 
-      <!-- SECCIÓN 2 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
           <div class="flex items-center gap-3">
@@ -129,30 +122,16 @@
         <div id="proyectos-container" class="space-y-6"></div>
       </div>
 
-      <!-- SECCIÓN 3 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
           <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">3</span>
           <h2 class="text-lg font-extrabold text-[#0f2537]">¿Con qué cuento? (Capacidad)</h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div>
-            <label class="block text-xs font-bold mb-1">Días Hábiles del Ciclo</label>
-            <input type="number" id="dias_habiles" required value="10" min="0" class="w-full rounded-lg border p-2 text-sm" oninput="calcularCapacidad()" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Días No Disponibles</label>
-            <input type="number" id="dias_no_disp" required value="0" min="0" class="w-full rounded-lg border p-2 text-sm" oninput="calcularCapacidad()" />
-            <p class="text-[10px] text-slate-500 mt-1 leading-tight">Días que no trabajarás (vacaciones, permisos, incapacidades, etc.).</p>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Días Disponibles</label>
-            <input type="number" id="dias_disp" readonly class="w-full rounded-lg border p-2 text-sm bg-slate-200 font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Capacidad Total (8.4 h/día)</label>
-            <input type="text" id="horas_disp" readonly class="w-full rounded-lg border p-2 text-sm bg-slate-200 font-bold text-sky-700" />
-          </div>
+          <div><label class="block text-xs font-bold mb-1">Días Hábiles</label><input type="number" id="dias_habiles" required value="10" min="0" class="w-full rounded-lg border p-2 text-sm" oninput="calcularCapacidad()" /></div>
+          <div><label class="block text-xs font-bold mb-1">Días No Disponibles</label><input type="number" id="dias_no_disp" required value="0" min="0" class="w-full rounded-lg border p-2 text-sm" oninput="calcularCapacidad()" /><p class="text-[10px] text-slate-500 mt-1">Días que no trabajarás (vacaciones, permisos, etc.).</p></div>
+          <div><label class="block text-xs font-bold mb-1">Días Disponibles</label><input type="number" id="dias_disp" readonly class="w-full rounded-lg border p-2 text-sm bg-slate-200 font-bold" /></div>
+          <div><label class="block text-xs font-bold mb-1">Capacidad Total (8.4 h/día)</label><input type="text" id="horas_disp" readonly class="w-full rounded-lg border p-2 text-sm bg-slate-200 font-bold text-sky-700" /></div>
         </div>
         <div id="tanque"><i style="background:#7fdde3"></i><b style="color:#0b3a4a"></b></div>
       </div>
@@ -160,24 +139,19 @@
       <div class="flex justify-end pt-4">
         <button type="submit" class="px-8 py-3 bg-[#0f2537] hover:bg-sky-800 text-white font-bold rounded-xl shadow-lg transition">Revisar y Guardar Planeación</button>
       </div>
-
     </form>
   </main>
 
-  <!-- MODAL RESUMEN -->
   <div id="modalResumen" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
       <div class="p-6 border-b border-slate-200 bg-slate-50 rounded-t-2xl">
         <h3 class="text-xl font-extrabold text-[#0f2537]">Ficha Guía de Actividades</h3>
-        <p class="text-sm text-slate-500">Revisa que todo esté correcto antes de generar tu PDF y enviar al sistema.</p>
+        <p class="text-sm text-slate-500">Revisa antes de generar tu PDF y enviar al sistema.</p>
       </div>
       <div id="resumen-contenido" class="p-6 space-y-4 text-sm overflow-y-auto flex-1"></div>
       <div class="p-6 border-t border-slate-200 flex flex-wrap justify-end gap-3 bg-slate-50 rounded-b-2xl">
-        <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition">Corregir</button>
-        <button type="button" id="btn-pdf" onclick="descargarYEnviar(event)" class="px-6 py-2.5 bg-[#f29f05] hover:bg-[#ffb52e] text-[#24363f] font-bold rounded-xl shadow-md transition flex items-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-          Descargar PDF y Enviar
-        </button>
+        <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl">Corregir</button>
+        <button type="button" id="btn-pdf" onclick="descargarYEnviar(event)" class="px-6 py-2.5 bg-[#f29f05] hover:bg-[#ffb52e] text-[#24363f] font-bold rounded-xl shadow-md">Descargar PDF y Enviar</button>
       </div>
     </div>
   </div>
@@ -187,22 +161,20 @@
     let catContratos = {};
     let catProfesionales = [];
     let contadorProyectos = 0;
+    let datosPlaneacion = {};
 
     async function cargarCatalogos() {
       try {
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
         if(!data.ok) throw new Error(data.error || 'Error desconocido');
-
         catContratos = data.contratos || {};
         catProfesionales = data.profesionales || [];
-        
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
         catProfesionales.forEach(p => {
           selProf.innerHTML += `<option value="${p.nombre}" data-area="${p.area}">${p.nombre}</option>`;
         });
-
         addProyecto(); 
         calcularCapacidad();
       } catch (e) {
@@ -216,9 +188,7 @@
       if(area) {
         const selEsp = document.getElementById('especialidad');
         for(let i=0; i<selEsp.options.length; i++){
-          if(selEsp.options[i].value === area || selEsp.options[i].text === area){
-             selEsp.selectedIndex = i; break;
-          }
+          if(selEsp.options[i].value === area || selEsp.options[i].text === area){ selEsp.selectedIndex = i; break; }
         }
       }
     }
@@ -229,52 +199,24 @@
       const div = document.createElement('div');
       div.className = 'proyecto-card border border-slate-300 rounded-xl p-4 bg-slate-50 relative space-y-4';
       div.setAttribute('data-proyecto', contadorProyectos);
-      
       let optionsContratos = '<option value="">Selecciona contrato...</option>';
       for (let c in catContratos) optionsContratos += `<option value="${c}">${c}</option>`;
-
       div.innerHTML = `
-        <button type="button" onclick="this.closest('.proyecto-card').remove();" class="absolute top-2 right-2 text-rose-500 font-bold hover:text-rose-700">✕</button>
-        <div class="flex items-center gap-3 mb-2">
-          <span class="bg-sky-600 text-white text-xs font-bold px-2 py-1 rounded">Proyecto ${contadorProyectos}</span>
-        </div>
-        
+        <button type="button" onclick="this.closest('.proyecto-card').remove();" class="absolute top-2 right-2 text-rose-500 font-bold">✕</button>
+        <div class="flex items-center gap-3 mb-2"><span class="bg-sky-600 text-white text-xs font-bold px-2 py-1 rounded">Proyecto ${contadorProyectos}</span></div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-          <div>
-            <label class="block text-xs font-bold mb-1">Contrato / Proyecto *</label>
-            <select class="proy-contrato w-full rounded border p-2 text-sm" required onchange="actualizarProductos(this)">
-              ${optionsContratos}
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Producto *</label>
-            <select class="proy-producto w-full rounded border p-2 text-sm" required onchange="actualizarComponentes(this)">
-              <option value="">Selecciona contrato primero...</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Componente *</label>
-            <select class="proy-componente w-full rounded border p-2 text-sm" required>
-              <option value="">Selecciona producto primero...</option>
-            </select>
-          </div>
+          <div><label class="block text-xs font-bold mb-1">Contrato *</label><select class="proy-contrato w-full rounded border p-2 text-sm" required onchange="actualizarProductos(this)">${optionsContratos}</select></div>
+          <div><label class="block text-xs font-bold mb-1">Producto *</label><select class="proy-producto w-full rounded border p-2 text-sm" required onchange="actualizarComponentes(this)"><option value="">Selecciona contrato primero...</option></select></div>
+          <div><label class="block text-xs font-bold mb-1">Componente *</label><select class="proy-componente w-full rounded border p-2 text-sm" required><option value="">Selecciona producto primero...</option></select></div>
         </div>
-
         <div class="componentes-extras space-y-4"></div>
-
         <div class="bg-white border border-slate-200 rounded-lg p-3 space-y-3">
-          <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-            <h4 class="text-xs font-bold text-sky-800">Entregables del Componente Principal</h4>
-          </div>
+          <h4 class="text-xs font-bold text-sky-800 border-b border-slate-100 pb-2">Entregables del Componente Principal</h4>
           <div class="entregables-container space-y-2"></div>
           <button type="button" onclick="addEntregable(this)" class="text-[11px] font-bold text-sky-700 hover:underline">+ Agregar otro entregable</button>
         </div>
-
-        <div class="flex justify-end pt-2">
-          <button type="button" onclick="addComponenteExtra(this)" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 hover:bg-emerald-100 transition">+ Agregar otro componente</button>
-        </div>
+        <div class="flex justify-end pt-2"><button type="button" onclick="addComponenteExtra(this)" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">+ Agregar otro componente</button></div>
       `;
-      
       container.appendChild(div);
       addEntregable(div.querySelector('.bg-white button'));
     }
@@ -282,13 +224,9 @@
     function actualizarProductos(selContrato) {
       const card = selContrato.closest('.proyecto-card');
       const selProd = card.querySelector('.proy-producto');
-      const contrato = selContrato.value;
       selProd.innerHTML = '<option value="">Selecciona producto...</option>';
-      
-      if(catContratos[contrato]) {
-        for(let prod in catContratos[contrato]) {
-          selProd.innerHTML += `<option value="${prod}">${prod}</option>`;
-        }
+      if(catContratos[selContrato.value]) {
+        for(let prod in catContratos[selContrato.value]) selProd.innerHTML += `<option value="${prod}">${prod}</option>`;
       }
     }
 
@@ -297,12 +235,9 @@
       const selComp = card.querySelector('.proy-componente');
       const contrato = card.querySelector('.proy-contrato').value;
       const producto = selProducto.value;
-      
       selComp.innerHTML = '<option value="">Selecciona componente...</option>';
       if(catContratos[contrato] && catContratos[contrato][producto]) {
-        catContratos[contrato][producto].forEach(comp => {
-          selComp.innerHTML += `<option value="${comp}">${comp}</option>`;
-        });
+        catContratos[contrato][producto].forEach(comp => { selComp.innerHTML += `<option value="${comp}">${comp}</option>`; });
       }
     }
 
@@ -328,26 +263,16 @@
       div.className = 'componente-extra bg-white border border-slate-200 rounded-lg p-3 space-y-3 relative';
       div.innerHTML = `
         <button type="button" onclick="this.parentElement.remove()" class="absolute top-2 right-2 text-rose-500 font-bold">X</button>
-        <div>
-          <label class="block text-xs font-bold mb-1">Componente Adicional *</label>
-          <select class="comp-extra-select w-full rounded border p-2 text-sm" required>
-            <option value="">Selecciona componente...</option>
-          </select>
-        </div>
+        <div><label class="block text-xs font-bold mb-1">Componente Adicional *</label><select class="comp-extra-select w-full rounded border p-2 text-sm" required><option value="">Selecciona componente...</option></select></div>
         <div class="entregables-container space-y-2"></div>
         <button type="button" onclick="addEntregable(this)" class="text-[11px] font-bold text-sky-700 hover:underline">+ Agregar otro entregable</button>
       `;
-
       const contrato = card.querySelector('.proy-contrato').value;
       const producto = card.querySelector('.proy-producto').value;
       const selExtra = div.querySelector('.comp-extra-select');
-
       if(catContratos[contrato] && catContratos[contrato][producto]) {
-        catContratos[contrato][producto].forEach(c => {
-          selExtra.innerHTML += `<option value="${c}">${c}</option>`;
-        });
+        catContratos[contrato][producto].forEach(c => { selExtra.innerHTML += `<option value="${c}">${c}</option>`; });
       }
-
       container.appendChild(div);
       addEntregable(div.querySelector('button'));
     }
@@ -355,65 +280,37 @@
     function calcularCapacidad() {
       const habiles = parseFloat(document.getElementById('dias_habiles').value) || 0;
       const noDisp = parseFloat(document.getElementById('dias_no_disp').value) || 0;
-      
       const disponibles = Math.max(0, habiles - noDisp);
       const horas = disponibles * 8.4;
-      
       document.getElementById('dias_disp').value = disponibles.toFixed(1);
       document.getElementById('horas_disp').value = horas.toFixed(1) + ' h';
-      
-      const porcentaje = habiles > 0 ? Math.min(100, Math.round((disponibles / habiles) * 100)) : 0;
-      const tanqueI = document.querySelector('#tanque i');
-      const tanqueB = document.querySelector('#tanque b');
-      if (tanqueI) tanqueI.style.width = porcentaje + '%';
-      if (tanqueB) tanqueB.textContent = 'Disponibilidad del ciclo: ' + porcentaje + ' %';
+      const pct = habiles > 0 ? Math.min(100, Math.round((disponibles/habiles)*100)) : 0;
+      document.querySelector('#tanque i').style.width = pct + '%';
+      document.querySelector('#tanque b').textContent = 'Disponibilidad: ' + pct + ' %';
     }
-
-    let datosPlaneacion = {};
 
     function abrirResumen(e) {
       e.preventDefault();
-      
       const proyectos = [];
       document.querySelectorAll('.proyecto-card').forEach(blk => {
         const contrato = blk.querySelector('.proy-contrato').value;
         const producto = blk.querySelector('.proy-producto').value;
-        
         const compPrincipal = blk.querySelector('.proy-componente').value;
         const entregablesPrincipal = [];
         blk.querySelector('.bg-white .entregables-container').querySelectorAll('.entregable-row').forEach(row => {
           const nom = row.querySelector('.ent-nombre').value;
-          if(nom) {
-            entregablesPrincipal.push({
-              nombre: nom,
-              sirve: row.querySelector('.ent-sirve').value,
-              criterio: row.querySelector('.ent-criterio').value,
-              fecha: row.querySelector('.ent-fecha').value
-            });
-          }
+          if(nom) entregablesPrincipal.push({ nombre: nom, sirve: row.querySelector('.ent-sirve').value, criterio: row.querySelector('.ent-criterio').value, fecha: row.querySelector('.ent-fecha').value });
         });
-
-        if(compPrincipal && entregablesPrincipal.length > 0) {
-            proyectos.push({ contrato, producto, componente: compPrincipal, entregables: entregablesPrincipal });
-        }
+        if(compPrincipal && entregablesPrincipal.length > 0) proyectos.push({ contrato, producto, componente: compPrincipal, entregables: entregablesPrincipal });
 
         blk.querySelectorAll('.componente-extra').forEach(compBlock => {
           const compExtra = compBlock.querySelector('.comp-extra-select').value;
           const entregablesExtra = [];
           compBlock.querySelectorAll('.entregable-row').forEach(row => {
             const nom = row.querySelector('.ent-nombre').value;
-            if(nom) {
-              entregablesExtra.push({
-                nombre: nom,
-                sirve: row.querySelector('.ent-sirve').value,
-                criterio: row.querySelector('.ent-criterio').value,
-                fecha: row.querySelector('.ent-fecha').value
-              });
-            }
+            if(nom) entregablesExtra.push({ nombre: nom, sirve: row.querySelector('.ent-sirve').value, criterio: row.querySelector('.ent-criterio').value, fecha: row.querySelector('.ent-fecha').value });
           });
-          if(compExtra && entregablesExtra.length > 0) {
-              proyectos.push({ contrato, producto, componente: compExtra, entregables: entregablesExtra });
-          }
+          if(compExtra && entregablesExtra.length > 0) proyectos.push({ contrato, producto, componente: compExtra, entregables: entregablesExtra });
         });
       });
 
@@ -422,4 +319,39 @@
       datosPlaneacion = {
         nombre: document.getElementById('nombre').value,
         ciclo: document.getElementById('ciclo').value,
-        fecha_inicio: document.getElementById
+        fecha_inicio: document.getElementById('del').value,
+        fecha_fin: document.getElementById('al').value,
+        fecha_plan: document.getElementById('fecha_plan').value,
+        especialidad: document.getElementById('especialidad').value,
+        rol: document.getElementById('rol').value,
+        proyectos: proyectos,
+        dias_habiles: document.getElementById('dias_habiles').value,
+        dias_no_disp: document.getElementById('dias_no_disp').value,
+        capacidad_total: document.getElementById('horas_disp').value
+      };
+
+      let html = `<div style="border-bottom:2px solid #1f6873;padding-bottom:10px;margin-bottom:15px"><h1 style="color:#1f6873;font-size:18px;margin:0;font-weight:bold">CIED Ingeniería S.A.S.</h1><p style="font-size:12px;color:#666;margin:4px 0 0 0">Ficha Guía de Actividades · Formato CC-F01</p></div>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px">
+        <tr><td style="padding:4px 0"><strong>Profesional:</strong></td><td>${datosPlaneacion.nombre}</td></tr>
+        <tr><td><strong>Ciclo:</strong></td><td>${datosPlaneacion.ciclo}</td></tr>
+        <tr><td><strong>Especialidad:</strong></td><td>${datosPlaneacion.especialidad} (${datosPlaneacion.rol})</td></tr>
+        <tr><td><strong>Fechas:</strong></td><td>Del ${datosPlaneacion.fecha_inicio} al ${datosPlaneacion.fecha_fin}</td></tr>
+        <tr><td><strong>Capacidad:</strong></td><td>${datosPlaneacion.dias_habiles} días hábiles, ${datosPlaneacion.dias_no_disp} no disponibles. <strong>Total: ${datosPlaneacion.capacidad_total}</strong></td></tr>
+      </table>
+      <h2 style="color:#1f6873;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px">Actividades y Entregables</h2>`;
+
+      proyectos.forEach(p => {
+        html += `<div style="margin-bottom:15px;border-left:3px solid #f29f05;padding-left:10px"><p style="margin:0;font-size:13px"><strong>${p.contrato}</strong></p><p style="margin:2px 0;font-size:12px">Producto: ${p.producto} | Componente: ${p.componente}</p><ul style="margin-top:5px;padding-left:20px;font-size:12px">`;
+        p.entregables.forEach(e => {
+          html += `<li style="margin-bottom:5px"><strong>${e.nombre}</strong><br><span style="color:#444">👤 Usa: ${e.sirve} | ✔️ Criterio: ${e.criterio} | 📅 Fecha: ${e.fecha}</span></li>`;
+        });
+        html += `</ul></div>`;
+      });
+
+      document.getElementById('resumen-contenido').innerHTML = html;
+      document.getElementById('modalResumen').classList.remove('hidden');
+    }
+
+    function cerrarResumen() { document.getElementById('modalResumen').classList.add('hidden'); }
+
+    function descarg
