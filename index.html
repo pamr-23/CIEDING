@@ -81,7 +81,7 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
     <form id="form-planeacion" onsubmit="abrirResumen(event)" class="space-y-6">
       
-      <!-- SECCIÓN 1: IDENTIFICACIÓN -->
+      <!-- SECCIÓN 1 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
           <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">1</span>
@@ -117,7 +117,7 @@
         </div>
       </div>
 
-      <!-- SECCIÓN 2: PROYECTOS -->
+      <!-- SECCIÓN 2 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
           <div class="flex items-center gap-3">
@@ -129,7 +129,7 @@
         <div id="proyectos-container" class="space-y-6"></div>
       </div>
 
-      <!-- SECCIÓN 3: CAPACIDAD -->
+      <!-- SECCIÓN 3 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
           <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">3</span>
@@ -167,14 +167,11 @@
   <!-- MODAL RESUMEN -->
   <div id="modalResumen" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
-      
       <div class="p-6 border-b border-slate-200 bg-slate-50 rounded-t-2xl">
         <h3 class="text-xl font-extrabold text-[#0f2537]">Ficha Guía de Actividades</h3>
         <p class="text-sm text-slate-500">Revisa que todo esté correcto antes de generar tu PDF y enviar al sistema.</p>
       </div>
-      
       <div id="resumen-contenido" class="p-6 space-y-4 text-sm overflow-y-auto flex-1"></div>
-      
       <div class="p-6 border-t border-slate-200 flex flex-wrap justify-end gap-3 bg-slate-50 rounded-b-2xl">
         <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition">Corregir</button>
         <button type="button" id="btn-pdf" onclick="descargarYEnviar(event)" class="px-6 py-2.5 bg-[#f29f05] hover:bg-[#ffb52e] text-[#24363f] font-bold rounded-xl shadow-md transition flex items-center gap-2">
@@ -195,13 +192,11 @@
       try {
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
-        
         if(!data.ok) throw new Error(data.error || 'Error desconocido');
 
         catContratos = data.contratos || {};
         catProfesionales = data.profesionales || [];
         
-        // Llenar select de nombres
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
         catProfesionales.forEach(p => {
@@ -228,7 +223,6 @@
       }
     }
 
-    // --- SECCIÓN 2: PROYECTOS DINÁMICOS ---
     function addProyecto() {
       contadorProyectos++;
       const container = document.getElementById('proyectos-container');
@@ -375,7 +369,6 @@
       if (tanqueB) tanqueB.textContent = 'Disponibilidad del ciclo: ' + porcentaje + ' %';
     }
 
-    // --- MODAL, RESUMEN Y PDF ---
     let datosPlaneacion = {};
 
     function abrirResumen(e) {
@@ -429,26 +422,4 @@
       datosPlaneacion = {
         nombre: document.getElementById('nombre').value,
         ciclo: document.getElementById('ciclo').value,
-        fecha_inicio: document.getElementById('del').value,
-        fecha_fin: document.getElementById('al').value,
-        fecha_plan: document.getElementById('fecha_plan').value,
-        especialidad: document.getElementById('especialidad').value,
-        rol: document.getElementById('rol').value,
-        proyectos: proyectos,
-        dias_habiles: document.getElementById('dias_habiles').value,
-        dias_no_disp: document.getElementById('dias_no_disp').value,
-        capacidad_total: document.getElementById('horas_disp').value
-      };
-
-      let html = `
-        <div style="border-bottom: 2px solid #1f6873; padding-bottom: 10px; margin-bottom: 15px;">
-          <h1 style="color: #1f6873; font-size: 18px; margin: 0; font-weight: bold;">CIED Ingeniería S.A.S.</h1>
-          <p style="font-size: 12px; color: #666; margin: 4px 0 0 0;">Ficha Guía de Actividades · Formato CC-F01</p>
-        </div>
-        
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px;">
-          <tr><td style="padding: 4px 0;"><strong>Profesional:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.nombre}</td></tr>
-          <tr><td style="padding: 4px 0;"><strong>Ciclo:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.ciclo}</td></tr>
-          <tr><td style="padding: 4px 0;"><strong>Especialidad:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.especialidad} (${datosPlaneacion.rol})</td></tr>
-          <tr><td style="padding: 4px 0;"><strong>Fechas:</strong></td><td style="padding: 4px 0;">Del ${datosPlaneacion.fecha_inicio} al ${datosPlaneacion.fecha_fin}</td></tr>
-          <tr><td style="padding: 4px 0;"><strong>Capacidad:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.dias_habiles} días hábiles, ${
+        fecha_inicio: document.getElementById
