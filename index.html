@@ -37,6 +37,7 @@
     html body button[type=submit]:hover{background:var(--tinta)}
     button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
     
+    /* VIBRANT DESIGN */
     html body{background:#e7f1f3 linear-gradient(#0b3a4a0d 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#0b3a4a0d 1px,transparent 1px),linear-gradient(90deg,#0b3a4a0d 1px,transparent 1px)}
     html body .marca{background:radial-gradient(circle at 85% 20%,#14879a,#0b3a4a 65%);border:0;color:#fff;position:relative;overflow:hidden}
     html body .marca>div{padding:40px 16px 96px;gap:40px}
@@ -166,11 +167,14 @@
   <!-- MODAL RESUMEN -->
   <div id="modalResumen" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+      
       <div class="p-6 border-b border-slate-200 bg-slate-50 rounded-t-2xl">
         <h3 class="text-xl font-extrabold text-[#0f2537]">Ficha Guía de Actividades</h3>
         <p class="text-sm text-slate-500">Revisa que todo esté correcto antes de generar tu PDF y enviar al sistema.</p>
       </div>
+      
       <div id="resumen-contenido" class="p-6 space-y-4 text-sm overflow-y-auto flex-1"></div>
+      
       <div class="p-6 border-t border-slate-200 flex flex-wrap justify-end gap-3 bg-slate-50 rounded-b-2xl">
         <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition">Corregir</button>
         <button type="button" id="btn-pdf" onclick="descargarYEnviar(event)" class="px-6 py-2.5 bg-[#f29f05] hover:bg-[#ffb52e] text-[#24363f] font-bold rounded-xl shadow-md transition flex items-center gap-2">
@@ -191,11 +195,13 @@
       try {
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
-        if(!data.ok) throw new Error(data.error);
+        
+        if(!data.ok) throw new Error(data.error || 'Error desconocido');
 
         catContratos = data.contratos || {};
         catProfesionales = data.profesionales || [];
         
+        // Llenar select de nombres
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
         catProfesionales.forEach(p => {
@@ -205,6 +211,7 @@
         addProyecto(); 
         calcularCapacidad();
       } catch (e) {
+        console.error(e);
         alert('Error cargando catálogos: ' + e.message);
       }
     }
@@ -221,6 +228,7 @@
       }
     }
 
+    // --- SECCIÓN 2: PROYECTOS DINÁMICOS ---
     function addProyecto() {
       contadorProyectos++;
       const container = document.getElementById('proyectos-container');
@@ -367,6 +375,7 @@
       if (tanqueB) tanqueB.textContent = 'Disponibilidad del ciclo: ' + porcentaje + ' %';
     }
 
+    // --- MODAL, RESUMEN Y PDF ---
     let datosPlaneacion = {};
 
     function abrirResumen(e) {
@@ -431,10 +440,9 @@
         capacidad_total: document.getElementById('horas_disp').value
       };
 
-           // Armar el HTML del resumen con diseño blanco y negro
       let html = `
         <div style="border-bottom: 2px solid #1f6873; padding-bottom: 10px; margin-bottom: 15px;">
-          <h1 style="color: #1f6873; font-size: 18px; margin: 0;">CIED Ingeniería S.A.S.</h1>
+          <h1 style="color: #1f6873; font-size: 18px; margin: 0; font-weight: bold;">CIED Ingeniería S.A.S.</h1>
           <p style="font-size: 12px; color: #666; margin: 4px 0 0 0;">Ficha Guía de Actividades · Formato CC-F01</p>
         </div>
         
@@ -443,121 +451,4 @@
           <tr><td style="padding: 4px 0;"><strong>Ciclo:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.ciclo}</td></tr>
           <tr><td style="padding: 4px 0;"><strong>Especialidad:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.especialidad} (${datosPlaneacion.rol})</td></tr>
           <tr><td style="padding: 4px 0;"><strong>Fechas:</strong></td><td style="padding: 4px 0;">Del ${datosPlaneacion.fecha_inicio} al ${datosPlaneacion.fecha_fin}</td></tr>
-          <tr><td style="padding: 4px 0;"><strong>Capacidad:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.dias_habiles} días hábiles, ${datosPlaneacion.dias_no_disp} no disponibles. <strong>Total: ${datosPlaneacion.capacidad_total}</strong></td></tr>
-        </table>
-
-        <h2 style="color: #1f6873; font-size: 14px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Actividades y Entregables</h2>
-      `;
-      
-      proyectos.forEach((p, idx) => {
-        html += `
-          <div style="margin-bottom: 15px; border-left: 3px solid #f29f05; padding-left: 10px;">
-            <p style="margin: 0; font-size: 13px;"><strong>${p.contrato}</strong></p>
-            <p style="margin: 2px 0; font-size: 12px;">Producto: ${p.producto} | Componente: ${p.componente}</p>
-            <ul style="margin-top: 5px; padding-left: 20px; font-size: 12px;">
-        `;
-        p.entregables.forEach(e => {
-          html += `
-            <li style="margin-bottom: 5px;">
-              <strong>${e.nombre}</strong><br>
-              <span style="color: #444;">👤 Usa: ${e.sirve} | ✔️ Criterio: ${e.criterio} | 📅 Fecha: ${e.fecha}</span>
-            </li>
-          `;
-        });
-        html += `</ul></div>`;
-      });
-
-    function cerrarResumen() {
-      document.getElementById('modalResumen').classList.add('hidden');
-    }
-
-       function descargarYEnviar(event) {
-      const elemento = document.getElementById('resumen-contenido');
-      if(!elemento || elemento.innerHTML.trim() === '') {
-        alert("No hay datos en el resumen para generar el PDF.");
-        return;
-      }
-
-      // 1. Guardamos los estilos originales para no dañar la página
-      const estilosOriginales = elemento.getAttribute('style') || '';
-      
-      // 2. Forzamos un estilo básico blanco y negro para el PDF
-      elemento.style.backgroundColor = '#ffffff';
-      elemento.style.color = '#000000';
-      elemento.style.padding = '20px';
-      elemento.style.fontFamily = 'Arial, sans-serif';
-      
-      // 3. Creamos un clon para el PDF (así no afectamos la vista en pantalla)
-      const clon = elemento.cloneNode(true);
-      clon.style.width = '100%';
-      
-      const opt = {
-        margin:       10,
-        filename:     `Ficha_Planificacion_${datosPlaneacion.nombre.replace(/\s+/g, '_')}_Ciclo${datosPlaneacion.ciclo}.pdf`,
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, // Fondo blanco forzado
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      const btn = event.target.closest('button');
-      const textoOriginal = btn.innerHTML;
-      btn.innerHTML = 'Generando PDF...';
-      btn.disabled = true;
-
-      // 4. Generamos el PDF desde el clon
-      html2pdf().set(opt).from(clon).save().then(() => {
-        // Restauramos estilos
-        elemento.setAttribute('style', estilosOriginales);
-        
-        btn.innerHTML = 'Enviando a Excel...';
-        
-        fetch(WEBHOOK_URL, {
-          method: 'POST',
-          mode: 'cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
-        })
-        .then(res => res.json())
-        .then(data => {
-          if(data.ok) {
-            alert('¡PDF descargado y Planeación guardada exitosamente!');
-            document.getElementById('modalResumen').classList.add('hidden');
-            document.getElementById('form-planeacion').reset();
-            document.getElementById('proyectos-container').innerHTML = '';
-            contadorProyectos = 0;
-            cargarCatalogos();
-          } else {
-            alert('El PDF se descargó, pero hubo un error en el Excel: ' + data.error);
-          }
-        })
-        .catch(err => {
-          alert('El PDF se descargó, pero falló la conexión con el servidor.');
-        })
-        .finally(() => {
-          btn.innerHTML = textoOriginal;
-          btn.disabled = false;
-        });
-      });
-    }
-
-    window.onload = cargarCatalogos;
-  </script>
-  
-  <script>
-    (()=>{
-      const form=document.getElementById('form-planeacion');
-      const ver=()=>{const f=[...form.querySelectorAll('[required]')];
-        const n=f.length?Math.round(f.filter(e=>e.value).length/f.length*100):0;
-        document.getElementById('agua').style.width=n+'%';
-        document.getElementById('pct').textContent=n+' %';};
-      ['input','change'].forEach(t=>form.addEventListener(t,ver));
-      form.addEventListener('reset',()=>setTimeout(ver));
-      new MutationObserver(ver).observe(form,{childList:true,subtree:true});
-      
-      const base=calcularCapacidad;
-      calcularCapacidad=()=>{base();};
-      calcularCapacidad(); ver();
-    })();
-  </script>
-</body>
-</html>
+          <tr><td style="padding: 4px 0;"><strong>Capacidad:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.dias_habiles} días hábiles, ${
