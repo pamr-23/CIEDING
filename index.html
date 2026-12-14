@@ -451,4 +451,93 @@
             <strong style="color: #1f6873; font-size: 14px;">${p.contrato} - ${p.producto}</strong><br>
             <em style="color: #666; font-size: 12px;">Componente: ${p.componente}</em>
             <ul style="margin-top: 5px; padding-left: 20px;">
-        `
+        `;
+        p.entregables.forEach(e => {
+          html += `
+            <li style="margin-bottom: 5px;">
+              <strong>${e.nombre}</strong><br>
+              <span style="font-size: 12px; color: #444;">👤 Usa: ${e.sirve} | ✔️ Criterio: ${e.criterio} | 📅 Fecha: ${e.fecha}</span>
+            </li>
+          `;
+        });
+        html += `</ul></li>`;
+      });
+      html += `</ul>`;
+
+      document.getElementById('resumen-contenido').innerHTML = html;
+      document.getElementById('modalResumen').classList.remove('hidden');
+    }
+
+    function cerrarResumen() {
+      document.getElementById('modalResumen').classList.add('hidden');
+    }
+
+    function descargarYEnviar(event) {
+      const elemento = document.getElementById('resumen-contenido');
+      
+      const opt = {
+        margin:       10,
+        filename:     `Ficha_Planificacion_${datosPlaneacion.nombre.replace(/\s+/g, '_')}_Ciclo${datosPlaneacion.ciclo}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      const btn = event.target.closest('button');
+      const textoOriginal = btn.innerHTML;
+      btn.innerHTML = 'Generando PDF...';
+      btn.disabled = true;
+
+      html2pdf().set(opt).from(elemento).save().then(() => {
+        btn.innerHTML = 'Enviando a Excel...';
+        
+        fetch(WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if(data.ok) {
+            alert('¡PDF descargado y Planeación guardada exitosamente!');
+            document.getElementById('modalResumen').classList.add('hidden');
+            document.getElementById('form-planeacion').reset();
+            document.getElementById('proyectos-container').innerHTML = '';
+            contadorProyectos = 0;
+            cargarCatalogos();
+          } else {
+            alert('El PDF se descargó, pero hubo un error en el Excel: ' + data.error);
+          }
+        })
+        .catch(err => {
+          alert('El PDF se descargó, pero falló la conexión con el servidor.');
+        })
+        .finally(() => {
+          btn.innerHTML = textoOriginal;
+          btn.disabled = false;
+        });
+      });
+    }
+
+    window.onload = cargarCatalogos;
+  </script>
+  
+  <script>
+    (()=>{
+      const form=document.getElementById('form-planeacion');
+      const ver=()=>{const f=[...form.querySelectorAll('[required]')];
+        const n=f.length?Math.round(f.filter(e=>e.value).length/f.length*100):0;
+        document.getElementById('agua').style.width=n+'%';
+        document.getElementById('pct').textContent=n+' %';};
+      ['input','change'].forEach(t=>form.addEventListener(t,ver));
+      form.addEventListener('reset',()=>setTimeout(ver));
+      new MutationObserver(ver).observe(form,{childList:true,subtree:true});
+      
+      const base=calcularCapacidad;
+      calcularCapacidad=()=>{base();};
+      calcularCapacidad(); ver();
+    })();
+  </script>
+</body>
+</html>
