@@ -36,6 +36,7 @@
     html body button[type=submit]{background:var(--agua);border-radius:8px;box-shadow:none;width:100%;max-width:280px}
     html body button[type=submit]:hover{background:var(--tinta)}
     button:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+    /* DISEÑO VIBRANTE */
     html body{background:#e7f1f3 linear-gradient(#0b3a4a0d 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#0b3a4a0d 1px,transparent 1px),linear-gradient(90deg,#0b3a4a0d 1px,transparent 1px)}
     html body .marca{background:radial-gradient(circle at 85% 20%,#14879a,#0b3a4a 65%);border:0;color:#fff;position:relative;overflow:hidden}
     html body .marca>div{padding:40px 16px 96px;gap:40px}
@@ -76,6 +77,7 @@
   <div id="avance"><span>Tu avance</span><div id="tubo"><div id="agua"></div></div><span id="pct">0 %</span></div>
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
     <form id="form-planeacion" onsubmit="abrirResumen(event)" class="space-y-6">
+      <!-- SECCIÓN 1 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
           <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">1</span>
@@ -111,6 +113,7 @@
         </div>
       </div>
 
+      <!-- SECCIÓN 2 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
           <div class="flex items-center gap-3">
@@ -122,6 +125,7 @@
         <div id="proyectos-container" class="space-y-6"></div>
       </div>
 
+      <!-- SECCIÓN 3 -->
       <div class="card-elevated rounded-2xl p-6 space-y-4">
         <div class="flex items-center gap-3 border-b border-slate-200 pb-2">
           <span class="w-6 h-6 rounded bg-[#0f2537] text-white text-xs font-bold flex items-center justify-center">3</span>
@@ -356,13 +360,8 @@
 
     function descargarYEnviar(event) {
       const elemento = document.getElementById('resumen-contenido');
-      if(!elemento || elemento.innerHTML.trim() === '') {
-        alert("No hay datos para generar el PDF.");
-        return;
-      }
+      if(!elemento || elemento.innerHTML.trim() === '') { alert("No hay datos para generar el PDF."); return; }
       const clon = elemento.cloneNode(true);
       clon.style.width = '100%';
       clon.style.backgroundColor = '#ffffff';
-      clon.style.color = '#000000';
-      clon.style.padding = '20px';
-      clon.style.fontFamily
+      clon.style.color = '#000000
