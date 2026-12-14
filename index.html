@@ -431,55 +431,71 @@
         capacidad_total: document.getElementById('horas_disp').value
       };
 
+           // Armar el HTML del resumen con diseño blanco y negro
       let html = `
-        <div style="border: 2px solid #1f6873; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
-          <h2 style="color: #1f6873; font-size: 20px; margin-bottom: 10px; font-weight: bold;">CIED Ingeniería S.A.S.</h2>
-          <p style="margin: 4px 0;"><strong>Profesional:</strong> ${datosPlaneacion.nombre}</p>
-          <p style="margin: 4px 0;"><strong>Ciclo:</strong> ${datosPlaneacion.ciclo}</p>
-          <p style="margin: 4px 0;"><strong>Especialidad:</strong> ${datosPlaneacion.especialidad} (${datosPlaneacion.rol})</p>
-          <p style="margin: 4px 0;"><strong>Fechas:</strong> Del ${datosPlaneacion.fecha_inicio} al ${datosPlaneacion.fecha_fin}</p>
-          <p style="margin: 4px 0;"><strong>Capacidad:</strong> ${datosPlaneacion.dias_habiles} días hábiles, ${datosPlaneacion.dias_no_disp} no disponibles. <strong>Total: ${datosPlaneacion.capacidad_total}</strong></p>
+        <div style="border-bottom: 2px solid #1f6873; padding-bottom: 10px; margin-bottom: 15px;">
+          <h1 style="color: #1f6873; font-size: 18px; margin: 0;">CIED Ingeniería S.A.S.</h1>
+          <p style="font-size: 12px; color: #666; margin: 4px 0 0 0;">Ficha Guía de Actividades · Formato CC-F01</p>
         </div>
         
-        <h3 style="color: #1f6873; border-bottom: 2px solid #ccc; padding-bottom: 5px; margin-bottom: 15px; font-size: 16px; font-weight: bold;">Actividades y Entregables</h3>
-        <ul style="list-style: none; padding: 0; margin: 0;">
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px;">
+          <tr><td style="padding: 4px 0;"><strong>Profesional:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.nombre}</td></tr>
+          <tr><td style="padding: 4px 0;"><strong>Ciclo:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.ciclo}</td></tr>
+          <tr><td style="padding: 4px 0;"><strong>Especialidad:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.especialidad} (${datosPlaneacion.rol})</td></tr>
+          <tr><td style="padding: 4px 0;"><strong>Fechas:</strong></td><td style="padding: 4px 0;">Del ${datosPlaneacion.fecha_inicio} al ${datosPlaneacion.fecha_fin}</td></tr>
+          <tr><td style="padding: 4px 0;"><strong>Capacidad:</strong></td><td style="padding: 4px 0;">${datosPlaneacion.dias_habiles} días hábiles, ${datosPlaneacion.dias_no_disp} no disponibles. <strong>Total: ${datosPlaneacion.capacidad_total}</strong></td></tr>
+        </table>
+
+        <h2 style="color: #1f6873; font-size: 14px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Actividades y Entregables</h2>
       `;
       
-      proyectos.forEach(p => {
+      proyectos.forEach((p, idx) => {
         html += `
-          <li style="margin-bottom: 15px; padding: 10px; background: #f2f4f4; border-radius: 6px;">
-            <strong style="color: #1f6873; font-size: 14px;">${p.contrato} - ${p.producto}</strong><br>
-            <em style="color: #666; font-size: 12px;">Componente: ${p.componente}</em>
-            <ul style="margin-top: 5px; padding-left: 20px;">
+          <div style="margin-bottom: 15px; border-left: 3px solid #f29f05; padding-left: 10px;">
+            <p style="margin: 0; font-size: 13px;"><strong>${p.contrato}</strong></p>
+            <p style="margin: 2px 0; font-size: 12px;">Producto: ${p.producto} | Componente: ${p.componente}</p>
+            <ul style="margin-top: 5px; padding-left: 20px; font-size: 12px;">
         `;
         p.entregables.forEach(e => {
           html += `
             <li style="margin-bottom: 5px;">
               <strong>${e.nombre}</strong><br>
-              <span style="font-size: 12px; color: #444;">👤 Usa: ${e.sirve} | ✔️ Criterio: ${e.criterio} | 📅 Fecha: ${e.fecha}</span>
+              <span style="color: #444;">👤 Usa: ${e.sirve} | ✔️ Criterio: ${e.criterio} | 📅 Fecha: ${e.fecha}</span>
             </li>
           `;
         });
-        html += `</ul></li>`;
+        html += `</ul></div>`;
       });
-      html += `</ul>`;
-
-      document.getElementById('resumen-contenido').innerHTML = html;
-      document.getElementById('modalResumen').classList.remove('hidden');
-    }
 
     function cerrarResumen() {
       document.getElementById('modalResumen').classList.add('hidden');
     }
 
-    function descargarYEnviar(event) {
+       function descargarYEnviar(event) {
       const elemento = document.getElementById('resumen-contenido');
+      if(!elemento || elemento.innerHTML.trim() === '') {
+        alert("No hay datos en el resumen para generar el PDF.");
+        return;
+      }
+
+      // 1. Guardamos los estilos originales para no dañar la página
+      const estilosOriginales = elemento.getAttribute('style') || '';
+      
+      // 2. Forzamos un estilo básico blanco y negro para el PDF
+      elemento.style.backgroundColor = '#ffffff';
+      elemento.style.color = '#000000';
+      elemento.style.padding = '20px';
+      elemento.style.fontFamily = 'Arial, sans-serif';
+      
+      // 3. Creamos un clon para el PDF (así no afectamos la vista en pantalla)
+      const clon = elemento.cloneNode(true);
+      clon.style.width = '100%';
       
       const opt = {
         margin:       10,
         filename:     `Ficha_Planificacion_${datosPlaneacion.nombre.replace(/\s+/g, '_')}_Ciclo${datosPlaneacion.ciclo}.pdf`,
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true },
+        html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, // Fondo blanco forzado
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
@@ -488,7 +504,11 @@
       btn.innerHTML = 'Generando PDF...';
       btn.disabled = true;
 
-      html2pdf().set(opt).from(elemento).save().then(() => {
+      // 4. Generamos el PDF desde el clon
+      html2pdf().set(opt).from(clon).save().then(() => {
+        // Restauramos estilos
+        elemento.setAttribute('style', estilosOriginales);
+        
         btn.innerHTML = 'Enviando a Excel...';
         
         fetch(WEBHOOK_URL, {
